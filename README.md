@@ -20,7 +20,7 @@ Online tuition for Bachelor and Master level students in Nepal
 Laravel 12 · PHP 8.3 · Blade · Tailwind CSS 4 · Alpine.js · Vite ·
 MySQL 8.
 
-## Status: Batch 7 complete (live classes) + Batch 6 LMS + Batch 5 payments + Batch 4 student accounts + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
+## Status: Batch 8 complete (teacher dashboard) + Batch 7 live classes + Batch 6 LMS + Batch 5 payments + Batch 4 student accounts + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
 
 Batch 0 real content was supplied from the academy's Facebook/YouTube
 channels and applied to branding, settings, teacher, courses, live
@@ -32,8 +32,9 @@ qualifications/experience, testimonials (none seeded). See
 `../arramedu/REAL-DATA-Aarem.md`. **The admin panel is a custom Blade
 admin** (owner decision, 2026-12-13) — not Filament. Student accounts
 and enrolment arrived in Batch 4, Nepal payments (eSewa/Khalti/manual)
-in Batch 5 (below), the LMS player in Batch 6 and live classes
-(timetable/join/attendance/recordings/reminders) in Batch 7 (below).
+in Batch 5 (below), the LMS player in Batch 6, live classes
+(timetable/join/attendance/recordings/reminders) in Batch 7 and the
+teacher dashboard in Batch 8 (below).
 
 ### Pivot: Bachelor/Master programs only (2026-12-13)
 Owner decision: remove the Class 1–12 / +2 school structure entirely.
@@ -255,6 +256,44 @@ Merchant accounts + go-live checklist:
   all passing**. Next: **Batch 6** LMS recorded lessons.
 
 
+### Batch 8: teacher dashboard (2026-12-13)
+Teachers sign in at `/login` and land on `/teacher` (navy sidebar:
+Dashboard, My Courses, Live Classes, Students, Study Materials,
+Earnings, My Profile). Ownership is enforced in
+`app/Support/TeacherAccess.php`: a teacher only ever sees/manages
+courses linked via `course_teacher`, live classes with their
+`teacher_id`, and materials with their `teacher_id` — everything else
+is 403 (cross-teacher tested). Students get 403 in `/teacher/*`;
+admins are redirected to `/admin` (no impersonation); teachers get
+403 in `/admin/*`.
+
+**Creating Ram Khadka's login (admin):** Admin → Teachers → **Login**
+button on his row → set login email + password (min 8) → share them
+with him securely. He signs in at `/login`. Same page resets the
+password or unlinks the login. No teacher account/password is seeded;
+the seeded Ram Khadka profile ships with `user_id` null. Set his
+**Revenue share %** in Admin → Teachers → Edit (blank = earnings page
+shows "not configured by academy").
+
+| Area | Teacher (own only) | Admin |
+|---|---|---|
+| Course title/price/status/programs | view only | full |
+| Course subtitle/description/thumbnail | edit | edit |
+| Chapters/lessons (reorder, bulk, preview, notes PDF) | full CRUD | full CRUD |
+| Live classes (schedule, link, recording, cancel, duplicate weekly, attendance CSV) | own classes | all classes |
+| Enrolment approve/reject + note | own courses | all |
+| Students (progress %, attendance, WhatsApp) | own courses | all |
+| Study materials | own materials | all |
+| Earnings estimate (paid orders × share %, monthly/course) | own, record-only | revenue dashboard |
+| Public profile (bio/qualification/photo/socials) + password | self-edit | full |
+| Revenue share %, login link, featured/status | — | admin only |
+
+Earnings are an **estimate/record only** — no payout system; refunded
+and pending orders are excluded, and if a course has several teachers
+each sees the course total × their own % (academy settles splits
+offline). Meeting links are visible only to the owning teacher and to
+enrolled students through the checked Join redirect.
+
 ### Batch 7: live classes (2026-12-13)
 - **Student timetable** `/live-classes` (login required): classes for
   approved enrolled courses plus program/semester-matched classes
@@ -307,7 +346,7 @@ Merchant accounts + go-live checklist:
   (attendance/reminder schema, zero attendance/reminder/user rows;
   8 live classes kept, all schedule-TBA, zero meeting/recording
   links — verified). Attendance/accounts reset on cold start until
-  Neon/external DB. Next: **Batch 8** teacher dashboard.
+  Neon/external DB. (Batch 8 teacher dashboard followed — see above.)
 
 ### Batch 6: LMS recorded lessons (2026-12-13)
 - **Lesson player** `/learn/{course-slug}/{lesson}`: responsive 16:9

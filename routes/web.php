@@ -36,6 +36,13 @@ use App\Http\Controllers\Student\OrderController as StudentOrderController;
 use App\Http\Controllers\Student\EnrolmentController as StudentEnrolmentController;
 use App\Http\Controllers\Student\LiveClassController as StudentLiveClassController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
+use App\Http\Controllers\Teacher\CourseController as TeacherCourseController;
+use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
+use App\Http\Controllers\Teacher\EarningsController as TeacherEarningsController;
+use App\Http\Controllers\Teacher\LiveClassController as TeacherLiveClassController;
+use App\Http\Controllers\Teacher\MaterialController as TeacherMaterialController;
+use App\Http\Controllers\Teacher\ProfileController as TeacherProfileController;
+use App\Http\Controllers\Teacher\StudentController as TeacherStudentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -45,7 +52,7 @@ use Illuminate\Support\Facades\Route;
 | All public content comes from the database, managed in the custom Blade
 | admin below (/admin/*). Structure (pivot 2026-12-13): Bachelor/Master
 | degree levels, programs (BBA/BBM/BIM/BBS/MBA/MBS) and semesters.
-| Student accounts + enrolment Batch 4; Nepal payments Batch 5; LMS Batch 6; live classes Batch 7.
+| Student accounts + enrolment Batch 4; Nepal payments Batch 5; LMS Batch 6; live classes Batch 7; teacher dashboard Batch 8.
 */
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -159,6 +166,59 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     Route::post('/learn/{course:slug}/{lesson}/position', [LearnController::class, 'position'])->name('learn.position');
 });
 
+
+/*
+|--------------------------------------------------------------------------
+| Aarem — teacher dashboard (Batch 8)
+|--------------------------------------------------------------------------
+| Teachers (role=teacher, linked profile) manage only their own
+| courses/curriculum/live classes/students/materials. Admins are sent
+| to /admin; students get 403. Price/status/revenue-share stay admin.
+*/
+Route::middleware(['auth', 'teacher'])->prefix('teacher')->name('teacher.')->group(function () {
+    Route::get('/', [TeacherDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/courses', [TeacherCourseController::class, 'index'])->name('courses.index');
+    Route::get('/courses/{course}/edit', [TeacherCourseController::class, 'edit'])->name('courses.edit');
+    Route::patch('/courses/{course}', [TeacherCourseController::class, 'update'])->name('courses.update');
+    Route::get('/courses/{course}/curriculum', [TeacherCourseController::class, 'curriculum'])->name('courses.curriculum');
+    Route::post('/courses/{course}/chapters', [TeacherCourseController::class, 'storeChapter'])->name('chapters.store');
+    Route::patch('/chapters/{chapter}', [TeacherCourseController::class, 'updateChapter'])->name('chapters.update');
+    Route::delete('/chapters/{chapter}', [TeacherCourseController::class, 'destroyChapter'])->name('chapters.destroy');
+    Route::post('/chapters/{chapter}/lessons', [TeacherCourseController::class, 'storeLesson'])->name('lessons.store');
+    Route::post('/chapters/{chapter}/bulk-lessons', [TeacherCourseController::class, 'bulkLessons'])->name('lessons.bulk');
+    Route::patch('/lessons/{lesson}', [TeacherCourseController::class, 'updateLesson'])->name('lessons.update');
+    Route::delete('/lessons/{lesson}', [TeacherCourseController::class, 'destroyLesson'])->name('lessons.destroy');
+    Route::post('/curriculum/reorder/{type}/{id}', [TeacherCourseController::class, 'reorder'])
+        ->whereIn('type', ['chapter', 'lesson'])->name('curriculum.reorder');
+
+    Route::get('/live-classes', [TeacherLiveClassController::class, 'index'])->name('live-classes.index');
+    Route::get('/live-classes/create', [TeacherLiveClassController::class, 'create'])->name('live-classes.create');
+    Route::post('/live-classes', [TeacherLiveClassController::class, 'store'])->name('live-classes.store');
+    Route::get('/live-classes/{liveClass}/edit', [TeacherLiveClassController::class, 'edit'])->name('live-classes.edit');
+    Route::patch('/live-classes/{liveClass}', [TeacherLiveClassController::class, 'update'])->name('live-classes.update');
+    Route::post('/live-classes/{liveClass}/cancel', [TeacherLiveClassController::class, 'cancel'])->name('live-classes.cancel');
+    Route::post('/live-classes/{liveClass}/duplicate-weekly', [TeacherLiveClassController::class, 'duplicateWeekly'])->name('live-classes.duplicate-weekly');
+    Route::get('/live-classes/{liveClass}/attendance', [TeacherLiveClassController::class, 'attendance'])->name('live-classes.attendance');
+    Route::get('/live-classes/{liveClass}/attendance.csv', [TeacherLiveClassController::class, 'attendanceCsv'])->name('live-classes.attendance-csv');
+
+    Route::get('/students', [TeacherStudentController::class, 'index'])->name('students.index');
+    Route::get('/students/course/{course}', [TeacherStudentController::class, 'course'])->name('students.course');
+    Route::patch('/enrolments/{enrolment}/review', [TeacherStudentController::class, 'review'])->name('enrolments.review');
+
+    Route::get('/materials', [TeacherMaterialController::class, 'index'])->name('materials.index');
+    Route::get('/materials/create', [TeacherMaterialController::class, 'create'])->name('materials.create');
+    Route::post('/materials', [TeacherMaterialController::class, 'store'])->name('materials.store');
+    Route::get('/materials/{material}/edit', [TeacherMaterialController::class, 'edit'])->name('materials.edit');
+    Route::patch('/materials/{material}', [TeacherMaterialController::class, 'update'])->name('materials.update');
+    Route::delete('/materials/{material}', [TeacherMaterialController::class, 'destroy'])->name('materials.destroy');
+
+    Route::get('/earnings', [TeacherEarningsController::class, 'index'])->name('earnings');
+    Route::get('/profile', [TeacherProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [TeacherProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/password', [TeacherProfileController::class, 'updatePassword'])
+        ->middleware('throttle:5,1')->name('profile.password');
+});
+
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/refund-policy', [PageController::class, 'refundPolicy'])->name('refund-policy');
@@ -197,6 +257,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::redirect('/classes', '/admin/semesters', 301);
         Route::redirect('/streams', '/admin/programs', 301);
         Route::resource('subjects', SubjectController::class)->except('show');
+        // Batch 8 — teacher login link + revenue share.
+        Route::get('/teachers/{teacher}/login', [TeacherController::class, 'loginForm'])->name('teachers.login');
+        Route::post('/teachers/{teacher}/login', [TeacherController::class, 'saveLogin'])->name('teachers.login.save');
+        Route::delete('/teachers/{teacher}/login', [TeacherController::class, 'unlinkLogin'])->name('teachers.login.unlink');
         Route::resource('teachers', TeacherController::class)->except('show');
         Route::resource('courses', CourseController::class)->except('show');
         Route::resource('chapters', ChapterController::class)->except('show');

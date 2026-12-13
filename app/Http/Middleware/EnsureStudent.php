@@ -21,6 +21,10 @@ class EnsureStudent
             return redirect()->route('admin.dashboard');
         }
 
+        if ($user->isTeacher()) {
+            return redirect()->route('teacher.dashboard');
+        }
+
         abort_unless($user->isStudent(), 403, 'This area is for students only.');
 
         return $next($request);

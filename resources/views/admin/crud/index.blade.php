@@ -68,6 +68,10 @@
                             @endforeach
                             <td class="px-3 py-3">
                                 <div class="flex justify-end gap-2">
+                                    @foreach (($config['row_actions'] ?? []) as [$actionLabel, $actionRoute])
+                                        <a href="{{ route($actionRoute, $item->id) }}"
+                                           class="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold hover:border-primary hover:text-primary">{{ $actionLabel }}</a>
+                                    @endforeach
                                     <a href="{{ route($config['route'].'.edit', $item->id) }}"
                                        class="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold hover:border-primary hover:text-primary">Edit</a>
                                     <form method="POST" action="{{ route($config['route'].'.destroy', $item->id) }}"

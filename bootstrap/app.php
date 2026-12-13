@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureStudent;
+use App\Http\Middleware\EnsureTeacher;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,13 +25,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureAdmin::class,
             'student' => EnsureStudent::class,
+            'teacher' => EnsureTeacher::class,
         ]);
 
         // Already-signed-in users hitting guest pages go to their home.
         $middleware->redirectUsersTo(
-            fn (Request $request) => $request->user()?->isAdmin()
-                ? route('admin.dashboard')
-                : route('dashboard')
+            fn (Request $request) => match (true) {
+                (bool) $request->user()?->isAdmin() => route('admin.dashboard'),
+                (bool) $request->user()?->isTeacher() => route('teacher.dashboard'),
+                default => route('dashboard'),
+            }
         );
 
         // Guests hitting /admin/* go to the admin login, not the public one.

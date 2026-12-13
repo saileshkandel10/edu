@@ -46,9 +46,15 @@ class LoginController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        // Admins signing in through the public form go to the admin panel.
+        // Admins/teachers signing in through the public form go to
+        // their own panels (Batch 8 teacher dashboard).
         if (Auth::user()->isAdmin()) {
             return redirect()->intended(route('admin.dashboard'))
+                ->with('success', 'Welcome back, '.Auth::user()->name.'.');
+        }
+
+        if (Auth::user()->isTeacher()) {
+            return redirect()->intended(route('teacher.dashboard'))
                 ->with('success', 'Welcome back, '.Auth::user()->name.'.');
         }
 

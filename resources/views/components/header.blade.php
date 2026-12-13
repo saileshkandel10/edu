@@ -77,6 +77,12 @@
                          class="absolute right-0 top-full w-56 rounded-2xl border border-line bg-white p-2 shadow-xl">
                         @if (auth()->user()->isAdmin())
                             <a href="{{ route('admin.dashboard') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Admin Panel</a>
+                        @elseif (auth()->user()->isTeacher())
+                            <a href="{{ route('teacher.dashboard') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Teacher Dashboard</a>
+                            <a href="{{ route('teacher.courses.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">My Courses</a>
+                            <a href="{{ route('teacher.live-classes.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">🔴 Live Classes</a>
+                            <a href="{{ route('teacher.earnings') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Earnings</a>
+                            <a href="{{ route('teacher.profile.edit') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Profile</a>
                         @else
                             <a href="{{ route('dashboard') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Dashboard</a>
                             <a href="{{ route('my-courses') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">My Courses</a>
@@ -135,6 +141,12 @@
                     <p class="caption px-3 font-semibold uppercase tracking-wide text-muted">{{ auth()->user()->name }}</p>
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Admin Panel</a>
+                    @elseif (auth()->user()->isTeacher())
+                        <a href="{{ route('teacher.dashboard') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Teacher Dashboard</a>
+                        <a href="{{ route('teacher.courses.index') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">My Courses</a>
+                        <a href="{{ route('teacher.live-classes.index') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">🔴 Live Classes</a>
+                        <a href="{{ route('teacher.earnings') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Earnings</a>
+                        <a href="{{ route('teacher.profile.edit') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Profile</a>
                     @else
                         <a href="{{ route('dashboard') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Dashboard</a>
                         <a href="{{ route('my-courses') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">My Courses</a>

@@ -3,6 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Teacher;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class TeacherController extends CrudController
 {
@@ -20,6 +26,8 @@ class TeacherController extends CrudController
                 'Subjects' => 'subjects_text',
                 'Programs' => 'levels_text',
                 'Featured' => 'bool:featured',
+                'Login' => 'login_status_label',
+                'Revenue share' => 'revenue_share_label',
                 'Status' => 'badge:status',
             ],
             'fields' => [
@@ -89,6 +97,32 @@ class TeacherController extends CrudController
                     'type' => 'number',
                     'rules' => ['nullable', 'integer', 'min:0'],
                 ],
+                'revenue_share_percent' => [
+                    'label' => 'Revenue share % (blank = not configured)',
+                    'type' => 'decimal',
+                    'rules' => ['nullable', 'numeric', 'min:0', 'max:100'],
+                    'help' => 'Teacher earnings estimate = paid orders for their courses × this %. Record-only; payouts are handled by the academy outside the system.',
+                ],
+                'facebook_url' => [
+                    'label' => 'Facebook URL',
+                    'type' => 'url',
+                    'rules' => ['nullable', 'url', 'max:500'],
+                ],
+                'youtube_url' => [
+                    'label' => 'YouTube URL',
+                    'type' => 'url',
+                    'rules' => ['nullable', 'url', 'max:500'],
+                ],
+                'linkedin_url' => [
+                    'label' => 'LinkedIn URL',
+                    'type' => 'url',
+                    'rules' => ['nullable', 'url', 'max:500'],
+                ],
+                'website_url' => [
+                    'label' => 'Website URL',
+                    'type' => 'url',
+                    'rules' => ['nullable', 'url', 'max:500'],
+                ],
                 'status' => [
                     'label' => 'Status',
                     'type' => 'select',
@@ -100,6 +134,56 @@ class TeacherController extends CrudController
                     ],
                 ],
             ],
+            'with' => ['user:id,name,email,role'],
+            'row_actions' => [['Login', 'admin.teachers.login']],
         ];
+    }
+
+    /** Batch 8 — create/link/reset the login account for a teacher profile. */
+    public function loginForm(Teacher $teacher): View
+    {
+        $teacher->load('user:id,name,email,role');
+
+        return view('admin.teachers.login', compact('teacher'));
+    }
+
+    public function saveLogin(Request $request, Teacher $teacher): RedirectResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255',
+                Rule::unique('users', 'email')->ignore($teacher->user_id)],
+            'password' => [$teacher->user_id ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if ($teacher->user) {
+            $teacher->user->update([
+                'name' => $teacher->name,
+                'email' => $data['email'],
+                'role' => 'teacher',
+                ...(! empty($data['password']) ? ['password' => Hash::make($data['password'])] : []),
+            ]);
+            $message = 'Teacher login updated for '.$teacher->name.'.';
+        } else {
+            $user = User::create([
+                'name' => $teacher->name,
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'role' => 'teacher',
+                'email_verified_at' => now(),
+            ]);
+            $teacher->update(['user_id' => $user->id]);
+            $message = 'Teacher login created for '.$teacher->name.'. Share the email and password with them securely; they sign in at /login.';
+        }
+
+        return redirect()->route('admin.teachers.login', $teacher)->with('success', $message);
+    }
+
+    /** Unlink (does not delete the user account or the profile). */
+    public function unlinkLogin(Teacher $teacher): RedirectResponse
+    {
+        $teacher->update(['user_id' => null]);
+
+        return redirect()->route('admin.teachers.login', $teacher)
+            ->with('success', 'Login unlinked from '.$teacher->name.'. The user account still exists but has no teacher profile.');
     }
 }
