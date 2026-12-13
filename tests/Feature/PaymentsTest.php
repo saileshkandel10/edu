@@ -383,8 +383,8 @@ class PaymentsTest extends TestCase
         Enrolment::factory()->approved()->create(['user_id' => $student->id, 'course_id' => $course->id]);
 
         $this->actingAs($student)->get('/dashboard')->assertOk()
-            ->assertSee('✓ Paid')->assertSee('Invoice');
-        $this->actingAs($student)->get('/my-courses')->assertOk()->assertSee('✓ Paid');
+            ->assertSee('Paid')->assertSee('Invoice');
+        $this->actingAs($student)->get('/my-courses')->assertOk()->assertSee('Paid');
         $this->actingAs($student)->get(route('orders.index'))->assertOk()->assertSee($order->order_number);
         $this->get('/refund-policy')->assertOk()->assertSee('Refund Policy')->assertSee('Draft');
     }

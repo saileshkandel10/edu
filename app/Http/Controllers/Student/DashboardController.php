@@ -66,12 +66,42 @@ class DashboardController extends Controller
 
         // Batch 6 — continue learning: approved courses with lessons,
         // most recently opened first.
-        $continueLearning = $enrolments->whereIn('status', ['approved', 'completed'])
+        $progressRows = $enrolments->whereIn('status', ['approved', 'completed'])
             ->map(fn ($e) => ['enrolment' => $e, 'progress' => CourseProgress::forUser($e->course, $user)])
+            ->values();
+        $continueLearning = $progressRows
             ->filter(fn ($row) => $row['progress']['total'] > 0 && $row['progress']['percent'] < 100)
             ->values();
 
-        return view('student.dashboard', compact('user', 'enrolments', 'notices', 'recommended', 'liveClasses', 'nextLiveClass', 'classReminders', 'paidOrders', 'continueLearning'));
+        // Premium dashboard infographics — real aggregates only.
+        $lessonsTotal = (int) $progressRows->sum(fn ($r) => $r['progress']['total']);
+        $lessonsDone = (int) $progressRows->sum(fn ($r) => $r['progress']['completed']);
+        $stats = [
+            'enrolled' => $enrolments->whereIn('status', ['approved', 'completed'])->count(),
+            'pending' => $enrolments->where('status', 'pending')->count(),
+            'lessonsDone' => $lessonsDone,
+            'lessonsTotal' => $lessonsTotal,
+            'overallPercent' => $lessonsTotal > 0 ? (int) round($lessonsDone / $lessonsTotal * 100) : 0,
+            'upcomingClasses' => $liveClasses->filter(fn (LiveClass $c) => $c->starts_at && $c->ends_at->gte(now()))->count(),
+            'attended' => $user->classAttendance()->count(),
+        ];
+        $statusColors = ['approved' => '#16a34a', 'completed' => '#2E6ACC', 'pending' => '#FF6D0A', 'rejected' => '#dc2626', 'cancelled' => '#cbd5e1'];
+        $statusMix = collect($statusColors)
+            ->map(fn ($color, $status) => [
+                'label' => ucfirst($status),
+                'value' => $enrolments->where('status', $status)->count(),
+                'color' => $color,
+            ])
+            ->filter(fn ($s) => $s['value'] > 0)->values()->all();
+        $courseBars = $progressRows
+            ->filter(fn ($r) => $r['progress']['total'] > 0)
+            ->map(fn ($r) => [
+                'label' => $r['enrolment']->course?->title ?? 'Course',
+                'value' => $r['progress']['completed'],
+                'sub' => $r['progress']['completed'].'/'.$r['progress']['total'].' lessons · '.$r['progress']['percent'].'%',
+            ])->values()->all();
+
+        return view('student.dashboard', compact('user', 'enrolments', 'notices', 'recommended', 'liveClasses', 'nextLiveClass', 'classReminders', 'paidOrders', 'continueLearning', 'stats', 'statusMix', 'courseBars'));
     }
 
     public function myCourses(Request $request): View

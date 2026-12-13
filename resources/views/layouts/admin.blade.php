@@ -14,34 +14,34 @@
 <body class="bg-canvas text-ink">
 @php
     $nav = [
-        ['Dashboard', 'admin.dashboard', '▦'],
-        ['Courses', 'admin.courses.index', '🎓'],
-        ['Chapters', 'admin.chapters.index', '📑'],
-        ['Lessons', 'admin.lessons.index', '▶️'],
-        ['Curriculum', 'admin.curriculum.index', '🧭'],
-        ['Live Classes', 'admin.live-classes.index', '🔴'],
-        ['Class Timetable', 'admin.live-classes.timetable', '🗓️'],
-        ['Teachers', 'admin.teachers.index', '🧑‍🏫'],
-        ['Degree Levels', 'admin.levels.index', '🎓'],
-        ['Programs', 'admin.programs.index', '🧭'],
-        ['Semesters', 'admin.semesters.index', '🔢'],
-        ['Subjects', 'admin.subjects.index', '📐'],
-        ['Study Materials', 'admin.materials.index', '📚'],
-        ['Articles', 'admin.articles.index', '📰'],
-        ['Testimonials', 'admin.testimonials.index', '💬'],
-        ['FAQs', 'admin.faqs.index', '❓'],
-        ['Enrolments', 'admin.enrolments.index', '📝'],
-        ['Orders', 'admin.orders.index', '🧾'],
-        ['Coupons', 'admin.coupons.index', '🎟️'],
-        ['Students', 'admin.students.index', '🧑‍🎓'],
-        ['Enquiries', 'admin.enquiries.index', '✉️'],
-        ['Site Settings', 'admin.settings.index', '⚙️'],
+        ['Dashboard', 'admin.dashboard', 'dashboard'],
+        ['Courses', 'admin.courses.index', 'graduation-cap'],
+        ['Chapters', 'admin.chapters.index', 'layers'],
+        ['Lessons', 'admin.lessons.index', 'play'],
+        ['Curriculum', 'admin.curriculum.index', 'compass'],
+        ['Live Classes', 'admin.live-classes.index', 'radio'],
+        ['Class Timetable', 'admin.live-classes.timetable', 'calendar'],
+        ['Teachers', 'admin.teachers.index', 'user'],
+        ['Degree Levels', 'admin.levels.index', 'award'],
+        ['Programs', 'admin.programs.index', 'target'],
+        ['Semesters', 'admin.semesters.index', 'list'],
+        ['Subjects', 'admin.subjects.index', 'shapes'],
+        ['Study Materials', 'admin.materials.index', 'book-open'],
+        ['Articles', 'admin.articles.index', 'newspaper'],
+        ['Testimonials', 'admin.testimonials.index', 'star'],
+        ['FAQs', 'admin.faqs.index', 'help'],
+        ['Enrolments', 'admin.enrolments.index', 'clipboard'],
+        ['Orders', 'admin.orders.index', 'receipt'],
+        ['Coupons', 'admin.coupons.index', 'ticket'],
+        ['Students', 'admin.students.index', 'users'],
+        ['Enquiries', 'admin.enquiries.index', 'inbox'],
+        ['Site Settings', 'admin.settings.index', 'settings'],
     ];
     $current = request()->route()?->getName() ?? '';
 @endphp
 <div class="flex min-h-screen" x-data="{ sidebar: false }">
     {{-- Sidebar --}}
-    <aside class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-navy text-white transition-transform lg:static lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto bg-gradient-to-b from-primary-dark via-navy to-[#372a96] text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
            :class="sidebar ? 'translate-x-0' : ''">
         <div class="flex items-center gap-3 px-5 py-5">
             <img src="{{ asset('images/logo-white.svg') }}" alt="Aarem" class="h-10 w-10">
@@ -54,31 +54,31 @@
             @foreach ($nav as [$label, $route, $icon])
                 @php $active = str_starts_with($current, str_replace('.index', '', $route)) && $route !== 'admin.dashboard' || $current === $route; @endphp
                 <a href="{{ route($route) }}"
-                   class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition {{ $active ? 'bg-primary text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
-                    <span aria-hidden="true">{{ $icon }}</span> {{ $label }}
+                   class="side-link {{ $active ? 'side-link-active' : '' }}">
+                    <x-icon :name="$icon" class="h-5 w-5" /> {{ $label }}
                     @if ($label === 'Enquiries')
                         @php $newEnquiries = \App\Models\Enquiry::where('status', 'new')->count(); @endphp
                         @if ($newEnquiries > 0)
-                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-heading">{{ $newEnquiries }}</span>
+                            <span class="side-badge">{{ $newEnquiries }}</span>
                         @endif
                     @endif
                     @if ($label === 'Orders')
                         @php $pendingVerify = \App\Models\Order::where('status', 'pending_verification')->count(); @endphp
                         @if ($pendingVerify > 0)
-                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-heading">{{ $pendingVerify }}</span>
+                            <span class="side-badge">{{ $pendingVerify }}</span>
                         @endif
                     @endif
                     @if ($label === 'Enrolments')
                         @php $pendingEnrolments = \App\Models\Enrolment::where('status', 'pending')->count(); @endphp
                         @if ($pendingEnrolments > 0)
-                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-heading">{{ $pendingEnrolments }}</span>
+                            <span class="side-badge">{{ $pendingEnrolments }}</span>
                         @endif
                     @endif
                 </a>
             @endforeach
         </nav>
         <div class="px-5 pb-6">
-            <a href="{{ route('home') }}" class="caption text-white/60 underline hover:text-white">← View public website</a>
+            <a href="{{ route('home') }}" class="side-link"><x-icon name="globe" class="h-5 w-5" /> View public website</a>
         </div>
     </aside>
     <div class="fixed inset-0 z-30 bg-navy/50 lg:hidden" x-show="sidebar" x-cloak @click="sidebar = false"></div>
@@ -87,13 +87,19 @@
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-white px-4 py-3 sm:px-6">
             <button type="button" class="rounded-lg border border-line px-3 py-2 text-sm font-semibold lg:hidden"
-                    @click="sidebar = !sidebar" aria-label="Toggle menu">☰</button>
+                    @click="sidebar = !sidebar" aria-label="Toggle menu"><x-icon name="menu" class="h-5 w-5" /></button>
             <h1 class="font-heading text-xl font-bold">@yield('heading', 'Dashboard')</h1>
             <div class="ml-auto flex items-center gap-3">
-                <span class="caption hidden text-muted sm:block">{{ auth()->user()->name }} · {{ ucfirst(auth()->user()->role) }}</span>
+                <span class="hidden items-center gap-2.5 sm:flex">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-heading text-sm font-bold text-primary">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                    <span class="leading-tight">
+                        <span class="block text-sm font-semibold text-heading">{{ auth()->user()->name }}</span>
+                        <span class="caption block text-muted">{{ ucfirst(auth()->user()->role) }}</span>
+                    </span>
+                </span>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
-                    <button type="submit" class="btn rounded-xl border border-line px-4 py-2 hover:border-primary hover:text-primary">Log out</button>
+                    <button type="submit" class="btn flex items-center gap-2 rounded-xl border border-line px-4 py-2 hover:border-primary hover:text-primary"><x-icon name="logout" class="h-4 w-4" /> Log out</button>
                 </form>
             </div>
         </header>

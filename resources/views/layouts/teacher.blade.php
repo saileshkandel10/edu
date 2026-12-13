@@ -14,18 +14,18 @@
 <body class="bg-canvas text-ink">
 @php
     $nav = [
-        ['Dashboard', 'teacher.dashboard', '▦'],
-        ['My Courses', 'teacher.courses.index', '🎓'],
-        ['Live Classes', 'teacher.live-classes.index', '🔴'],
-        ['Students', 'teacher.students.index', '🧑‍🎓'],
-        ['Study Materials', 'teacher.materials.index', '📚'],
-        ['Earnings', 'teacher.earnings', '💰'],
-        ['My Profile', 'teacher.profile.edit', '🧑‍🏫'],
+        ['Dashboard', 'teacher.dashboard', 'dashboard'],
+        ['My Courses', 'teacher.courses.index', 'graduation-cap'],
+        ['Live Classes', 'teacher.live-classes.index', 'radio'],
+        ['Students', 'teacher.students.index', 'users'],
+        ['Study Materials', 'teacher.materials.index', 'book-open'],
+        ['Earnings', 'teacher.earnings', 'wallet'],
+        ['My Profile', 'teacher.profile.edit', 'user'],
     ];
     $current = request()->route()?->getName() ?? '';
 @endphp
 <div class="flex min-h-screen" x-data="{ sidebar: false }">
-    <aside class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-navy text-white transition-transform lg:static lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto bg-gradient-to-b from-primary-dark via-navy to-[#372a96] text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
            :class="sidebar ? 'translate-x-0' : ''">
         <div class="flex items-center gap-3 px-5 py-5">
             <img src="{{ asset('images/logo-white.svg') }}" alt="Aarem" class="h-10 w-10">
@@ -38,13 +38,24 @@
             @foreach ($nav as [$label, $route, $icon])
                 @php $active = $current === $route || ($route !== 'teacher.dashboard' && str_starts_with($current, str_replace('.index', '', $route))); @endphp
                 <a href="{{ route($route) }}"
-                   class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition {{ $active ? 'bg-primary text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
-                    <span aria-hidden="true">{{ $icon }}</span> {{ $label }}
+                   class="side-link {{ $active ? 'side-link-active' : '' }}">
+                    <x-icon :name="$icon" class="h-5 w-5" /> {{ $label }}
+                    @if ($label === 'Students')
+                        @php
+                            $teacherProfile = auth()->user()->teacherProfile;
+                            $pendingForTeacher = $teacherProfile
+                                ? \App\Models\Enrolment::whereIn('course_id', \App\Support\TeacherAccess::courseIds($teacherProfile))->where('status', 'pending')->count()
+                                : 0;
+                        @endphp
+                        @if ($pendingForTeacher > 0)
+                            <span class="side-badge">{{ $pendingForTeacher }}</span>
+                        @endif
+                    @endif
                 </a>
             @endforeach
         </nav>
         <div class="px-5 pb-6">
-            <a href="{{ route('home') }}" class="caption text-white/60 underline hover:text-white">← View public website</a>
+            <a href="{{ route('home') }}" class="side-link"><x-icon name="globe" class="h-5 w-5" /> View public website</a>
         </div>
     </aside>
     <div class="fixed inset-0 z-30 bg-navy/50 lg:hidden" x-show="sidebar" x-cloak @click="sidebar = false"></div>
@@ -52,13 +63,19 @@
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-white px-4 py-3 sm:px-6">
             <button type="button" class="rounded-lg border border-line px-3 py-2 text-sm font-semibold lg:hidden"
-                    @click="sidebar = !sidebar" aria-label="Toggle menu">☰</button>
+                    @click="sidebar = !sidebar" aria-label="Toggle menu"><x-icon name="menu" class="h-5 w-5" /></button>
             <h1 class="font-heading text-xl font-bold">@yield('heading', 'Teacher Dashboard')</h1>
             <div class="ml-auto flex items-center gap-3">
-                <span class="caption hidden text-muted sm:block">{{ auth()->user()->name }} · Teacher</span>
+                <span class="hidden items-center gap-2.5 sm:flex">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-heading text-sm font-bold text-primary">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                    <span class="leading-tight">
+                        <span class="block text-sm font-semibold text-heading">{{ auth()->user()->name }}</span>
+                        <span class="caption block text-muted">Teacher</span>
+                    </span>
+                </span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="btn rounded-xl border border-line px-4 py-2 hover:border-primary hover:text-primary">Log out</button>
+                    <button type="submit" class="btn flex items-center gap-2 rounded-xl border border-line px-4 py-2 hover:border-primary hover:text-primary"><x-icon name="logout" class="h-4 w-4" /> Log out</button>
                 </form>
             </div>
         </header>

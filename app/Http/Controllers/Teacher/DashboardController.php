@@ -8,6 +8,7 @@ use App\Models\Enrolment;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
 use App\Models\LiveClass;
+use App\Models\Order;
 use App\Support\TeacherAccess;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -51,6 +52,13 @@ class DashboardController extends Controller
             $avgPercent = (int) round($done / ($lessonIds->count() * $approvedStudentIds->count()) * 100);
         }
 
+        // Earnings mini-card (estimate only, same math as Earnings page).
+        $share = $teacher->revenue_share_percent === null
+            ? null : (float) $teacher->revenue_share_percent;
+        $paidGross = (float) Order::whereIn('course_id', $courseIds)->where('status', 'paid')->sum('total');
+        $paidGrossMonth = (float) Order::whereIn('course_id', $courseIds)->where('status', 'paid')
+            ->whereBetween('paid_at', [now()->startOfMonth(), now()->endOfMonth()])->sum('total');
+
         return view('teacher.dashboard', [
             'teacher' => $teacher,
             'courses' => $courses,
@@ -61,6 +69,20 @@ class DashboardController extends Controller
             'recentAttendance' => $recentAttendance,
             'totalStudents' => $approvedStudentIds->count(),
             'avgPercent' => $avgPercent,
+            'lessonsCount' => $lessonIds->count(),
+            'attendanceTotal' => ClassAttendance::whereHas('liveClass',
+                fn ($q) => $q->where('teacher_id', $teacher->id))->count(),
+            'earnings' => [
+                'share' => $share,
+                'gross' => $paidGross,
+                'estimate' => $share === null ? null : round($paidGross * $share / 100, 2),
+                'estimateMonth' => $share === null ? null : round($paidGrossMonth * $share / 100, 2),
+            ],
+            'studentsBars' => $courses->map(fn ($course) => [
+                'label' => $course->title,
+                'value' => (int) ($enrolledCounts[$course->id] ?? 0),
+                'sub' => ucfirst($course->status),
+            ])->sortByDesc('value')->values()->all(),
         ]);
     }
 }

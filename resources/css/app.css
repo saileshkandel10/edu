@@ -116,3 +116,52 @@ img { max-width: 100%; }
 
 /* Hero Part 1: PW-style full-width banner slider */
 @media (prefers-reduced-motion: reduce) { .hero-track { transition: none; } }
+
+/* ---- Premium dashboard layer (icons + infographics) ---- */
+.dash-icon-tile {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; flex-shrink: 0;
+}
+@keyframes dash-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.dash-rise { animation: dash-rise .55s cubic-bezier(.22,.8,.32,1) both; }
+@keyframes dash-bar-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+.dash-bar { transform-origin: left center; animation: dash-bar-grow .8s cubic-bezier(.22,.8,.32,1) both; }
+.dash-ring-arc { transition: stroke-dasharray .9s cubic-bezier(.22,.8,.32,1); }
+.dash-hero {
+    background: linear-gradient(120deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 115%);
+}
+.dash-section-title {
+    display: flex; align-items: center; gap: .6rem;
+    font-family: var(--font-heading); font-size: 18px; font-weight: 600; color: var(--heading);
+}
+.dash-section-title .dash-icon-tile { width: 2.25rem; height: 2.25rem; border-radius: .7rem; }
+.dash-feed { position: relative; }
+.dash-feed::before {
+    content: ""; position: absolute; left: 1.18rem; top: .6rem; bottom: .6rem;
+    width: 2px; border-radius: 2px; background: var(--border);
+}
+.side-link {
+    display: flex; align-items: center; gap: .7rem; border-radius: .8rem;
+    padding: .55rem .75rem; font-size: 14px; font-weight: 600;
+    color: rgb(255 255 255 / .72); transition: background .15s ease, color .15s ease;
+}
+.side-link:hover { background: rgb(255 255 255 / .09); color: #fff; }
+.side-link-active {
+    background: linear-gradient(90deg, var(--primary), rgb(90 75 218 / .75));
+    color: #fff; box-shadow: 0 8px 20px -10px rgb(90 75 218 / .9);
+}
+.side-link-active:hover { background: linear-gradient(90deg, var(--primary), rgb(90 75 218 / .75)); color: #fff; }
+.side-badge {
+    margin-left: auto; border-radius: 999px; background: var(--accent); color: var(--heading);
+    padding: .05rem .5rem; font-size: 12px; font-weight: 700; line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+    .dash-rise, .dash-bar { animation: none; }
+    .dash-ring-arc { transition: none; }
+}

@@ -34,8 +34,8 @@
             @if ($class->joinWindowOpen())
                 <form method="POST" action="{{ route('live-classes.join', $class) }}" target="_blank">
                     @csrf
-                    <button type="submit" class="btn rounded-xl bg-success px-4 py-2.5 text-white hover:brightness-95">
-                        ▶ Join{{ $class->platform_label ? ' on '.$class->platform_label : ' Class' }}
+                    <button type="submit" class="btn flex items-center gap-2 rounded-xl bg-success px-4 py-2.5 text-white hover:brightness-95">
+                        <x-icon name="radio" class="h-4 w-4" /> Join{{ $class->platform_label ? ' on '.$class->platform_label : ' Class' }}
                     </button>
                 </form>
             @elseif ($class->state === 'upcoming')
@@ -43,7 +43,7 @@
             @endif
             @if ($class->recording_visible && $class->state !== 'live')
                 <a href="{{ route('live-classes.recording', $class) }}"
-                   class="btn rounded-xl border border-line px-4 py-2.5 text-heading hover:border-primary hover:text-primary">▶ Watch Recording</a>
+                   class="btn flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-heading hover:border-primary hover:text-primary"><x-icon name="play" class="h-4 w-4" /> Watch Recording</a>
             @endif
         </div>
     </div>
