@@ -21,5 +21,6 @@ class Lesson extends Model
 
     protected $hidden = ['video_url', 'notes_path'];
     protected $casts = ['is_free_preview' => 'boolean'];
+    public function progress() { return $this->hasMany(LessonProgress::class); }
     public function chapter() { return $this->belongsTo(Chapter::class); }
 }

@@ -18,6 +18,7 @@
         ['Courses', 'admin.courses.index', '🎓'],
         ['Chapters', 'admin.chapters.index', '📑'],
         ['Lessons', 'admin.lessons.index', '▶️'],
+        ['Curriculum', 'admin.curriculum.index', '🧭'],
         ['Live Classes', 'admin.live-classes.index', '🔴'],
         ['Teachers', 'admin.teachers.index', '🧑‍🏫'],
         ['Degree Levels', 'admin.levels.index', '🎓'],

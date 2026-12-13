@@ -210,9 +210,10 @@ abstract class CrudController extends Controller
             if (in_array($type, ['image', 'file'], true)) {
                 if ($request->hasFile($name)) {
                     $folder = $field['folder'] ?? Str::plural(Str::kebab(class_basename($config['model'])));
-                    $path = $request->file($name)->store($folder, 'public');
-                    if ($existing && $existing->{$name} && Storage::disk('public')->exists($existing->{$name})) {
-                        Storage::disk('public')->delete($existing->{$name});
+                    $disk = $field['disk'] ?? 'public';
+                    $path = $request->file($name)->store($folder, $disk);
+                    if ($existing && $existing->{$name} && Storage::disk($disk)->exists($existing->{$name})) {
+                        Storage::disk($disk)->delete($existing->{$name});
                     }
                     $attributes[$name] = $path;
                 }

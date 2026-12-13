@@ -39,6 +39,30 @@
 
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
             <div class="space-y-8 lg:col-span-2">
+                @if (! empty($continueLearning) && $continueLearning->isNotEmpty())
+                    <section>
+                        <h2 class="h-sub">Continue Learning</h2>
+                        <div class="mt-4 space-y-3">
+                            @foreach ($continueLearning as $row)
+                                <div class="card p-4">
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <div class="min-w-0 flex-1">
+                                            <p class="font-semibold text-navy">{{ $row['enrolment']->course?->title }}</p>
+                                            <p class="caption text-muted">{{ $row['progress']['completed'] }}/{{ $row['progress']['total'] }} lessons · {{ $row['progress']['percent'] }}% complete</p>
+                                        </div>
+                                        @if ($row['progress']['continue'])
+                                            <a href="{{ route('learn.show', [$row['enrolment']->course, $row['progress']['continue']]) }}"
+                                               class="btn rounded-xl bg-primary px-4 py-2.5 text-white hover:brightness-95">▶ {{ $row['progress']['continue']->title }}</a>
+                                        @endif
+                                    </div>
+                                    <div class="mt-3 h-2 overflow-hidden rounded-full bg-canvas">
+                                        <div class="h-full bg-success" style="width: {{ $row['progress']['percent'] }}%"></div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
                 <section>
                     <div class="flex items-center justify-between">
                         <h2 class="h-sub">My Enrolments</h2>

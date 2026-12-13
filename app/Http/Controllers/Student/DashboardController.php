@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\LiveClass;
 use App\Models\Order;
+use App\Support\CourseProgress;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -49,7 +50,14 @@ class DashboardController extends Controller
         $paidOrders = Order::where('user_id', $user->id)->where('status', 'paid')
             ->latest('paid_at')->get()->unique('course_id')->keyBy('course_id');
 
-        return view('student.dashboard', compact('user', 'enrolments', 'notices', 'recommended', 'liveClasses', 'paidOrders'));
+        // Batch 6 — continue learning: approved courses with lessons,
+        // most recently opened first.
+        $continueLearning = $enrolments->whereIn('status', ['approved', 'completed'])
+            ->map(fn ($e) => ['enrolment' => $e, 'progress' => CourseProgress::forUser($e->course, $user)])
+            ->filter(fn ($row) => $row['progress']['total'] > 0 && $row['progress']['percent'] < 100)
+            ->values();
+
+        return view('student.dashboard', compact('user', 'enrolments', 'notices', 'recommended', 'liveClasses', 'paidOrders', 'continueLearning'));
     }
 
     public function myCourses(Request $request): View
@@ -70,6 +78,9 @@ class DashboardController extends Controller
         $paidOrders = Order::where('user_id', $user->id)->where('status', 'paid')
             ->latest('paid_at')->get()->unique('course_id')->keyBy('course_id');
 
-        return view('student.my-courses', compact('user', 'enrolments', 'liveClasses', 'paidOrders'));
+        // Batch 6 — per-course lesson progress.
+        $progressByCourse = $enrolments->mapWithKeys(fn ($e) => [$e->course_id => CourseProgress::forUser($e->course, $user)]);
+
+        return view('student.my-courses', compact('user', 'enrolments', 'liveClasses', 'paidOrders', 'progressByCourse'));
     }
 }

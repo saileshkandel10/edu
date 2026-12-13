@@ -20,7 +20,7 @@ Online tuition for Bachelor and Master level students in Nepal
 Laravel 12 · PHP 8.3 · Blade · Tailwind CSS 4 · Alpine.js · Vite ·
 MySQL 8.
 
-## Status: Batch 5 complete (Nepal payments) + Batch 4 student accounts + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
+## Status: Batch 6 complete (LMS recorded lessons) + Batch 5 payments + Batch 4 student accounts + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
 
 Batch 0 real content was supplied from the academy's Facebook/YouTube
 channels and applied to branding, settings, teacher, courses, live
@@ -254,6 +254,49 @@ Merchant accounts + go-live checklist:
   coupon CRUD + revenue cards. Full suite **56 tests, 536 assertions,
   all passing**. Next: **Batch 6** LMS recorded lessons.
 
+
+### Batch 6: LMS recorded lessons (2026-12-13)
+- **Lesson player** `/learn/{course-slug}/{lesson}`: responsive 16:9
+  player, chapter sidebar with completed ticks and lock icons,
+  prev/next, duration, description, notes download, mark-complete.
+- **Access control:** free-preview lessons (`is_free_preview`, admin
+  toggle, badged on the public course page) are open to everyone;
+  all other lessons need an approved/completed enrolment (or admin).
+  Guests go to login; pending/rejected/non-enrolled students get a
+  locked page with enrol/WhatsApp CTAs. The video URL is never
+  rendered for anyone without access (tested).
+- **Video providers** (`app/Support/VideoEmbed.php`, allowlist only —
+  unknown hosts are never iframed): YouTube (watch/youtu.be/shorts/
+  embed, played via youtube-nocookie), Vimeo, Bunny Stream
+  (`iframe.mediadelivery.net/embed/...`), direct MP4 (HTML5 player).
+  **How to add lessons:** Admin → Curriculum → course → add chapters,
+  then lessons (single form or bulk paste `Title | Video URL` per
+  line), set duration/description/preview, reorder with ↑/↓.
+  **YouTube workflow:** upload as **Unlisted** (not Private — private
+  videos will not play for students), paste the watch URL. Unlisted
+  is link-sharing, not DRM; move to Bunny Stream/Vimeo with domain
+  restrictions later for stronger protection.
+- **Progress:** `lesson_progress` (completed_at, resume position,
+  last opened). Manual mark-complete button, MP4 auto-complete +
+  resume-position saving, YouTube ended-event auto-complete (best
+  effort). Course % + Continue button on My Courses, Continue
+  Learning on the dashboard, per-course student progress in
+  Admin → Curriculum → Student progress.
+- **Notes PDFs** upload to the private disk and download only via the
+  authorized `/learn/.../notes` route (enrolled/preview/admin).
+- **No lessons seeded:** exact public video title↔URL mapping was not
+  verified in the real-data research, so nothing was invented — the
+  academy adds real unlisted URLs in admin. Tests create their own.
+- **Tests:** 11 new (`tests/Feature/LmsLessonsTest.php`) — guest/
+  pending/rejected locked without URL leakage, enrolled+admin watch,
+  preview open, cross-course/draft 404, progress %/continue,
+  resume position, prev/next, notes authorization, embed providers +
+  unknown-host rejection, admin reorder/bulk/progress. Full suite
+  **67 tests, 609 assertions, all passing**.
+- **Vercel fallback:** `database/vercel-seed.sql` regenerated with the
+  `lesson_progress` schema and zero user/progress rows; progress and
+  notes uploads reset on cold start until Neon/external DB + storage.
+  Next: **Batch 7** live classes.
 
 ### Batch 3: what was added
 - **Every public page now reads from the database** — homepage (levels,

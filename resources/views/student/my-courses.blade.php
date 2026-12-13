@@ -4,7 +4,7 @@
 <section class="section !py-10">
     <div class="wrap">
         <h1 class="h-section">My Courses</h1>
-        <p class="lead mt-2 text-muted">Your approved enrolments. Recorded lessons open in a later batch — live class schedules are below.</p>
+        <p class="lead mt-2 text-muted">Your approved enrolments — recorded lessons, progress and live class schedules.</p>
         <div class="mt-8 grid gap-6 md:grid-cols-2">
             @forelse ($enrolments as $enrolment)
                 @php $course = $enrolment->course; @endphp
@@ -25,6 +25,27 @@
                             {{ $course?->teachers->pluck('name')->join(', ') ?: 'Teacher to be announced' }}
                             · {{ $course?->type_label }} · {{ $course?->price_label }}
                         </p>
+                        @php $prog = $progressByCourse[$course?->id] ?? null; @endphp
+                        @if ($prog && $prog['total'] > 0)
+                            <div class="mt-4">
+                                <p class="caption font-semibold uppercase tracking-wide text-muted">
+                                    Recorded lessons · {{ $prog['completed'] }}/{{ $prog['total'] }} completed
+                                    @if ($prog['total_minutes']) · {{ intdiv($prog['total_minutes'], 60) }}h {{ $prog['total_minutes'] % 60 }}m total @endif
+                                    · {{ $prog['percent'] }}%
+                                </p>
+                                <div class="mt-2 h-2 overflow-hidden rounded-full bg-canvas" role="progressbar" aria-valuenow="{{ $prog['percent'] }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="h-full bg-success" style="width: {{ $prog['percent'] }}%"></div>
+                                </div>
+                                @if ($prog['continue'])
+                                    <a href="{{ route('learn.show', [$course, $prog['continue']]) }}"
+                                       class="btn mt-3 inline-block rounded-xl bg-primary px-4 py-2.5 text-white hover:brightness-95">
+                                        {{ $prog['completed'] > 0 ? '▶ Continue: '.$prog['continue']->title : '▶ Start lessons' }}
+                                    </a>
+                                @endif
+                            </div>
+                        @else
+                            <p class="caption mt-4 text-muted">Recorded lessons for this course will appear here soon.</p>
+                        @endif
                         <h3 class="caption mt-4 font-semibold uppercase tracking-wide text-muted">Live Classes</h3>
                         @forelse ($liveClasses->get($course?->id, collect()) as $class)
                             <p class="mt-1.5 flex flex-wrap items-center gap-2 text-[15px] text-navy">

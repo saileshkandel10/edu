@@ -28,6 +28,7 @@ class Course extends Model
     public function subject() { return $this->belongsTo(Subject::class); }
     public function teachers() { return $this->belongsToMany(Teacher::class, 'course_teacher')->withTimestamps(); }
     public function chapters() { return $this->hasMany(Chapter::class)->orderBy('sort_order'); }
+    public function lessons() { return $this->hasManyThrough(Lesson::class, Chapter::class); }
     public function liveClasses() { return $this->hasMany(LiveClass::class); }
     public function enquiries() { return $this->hasMany(Enquiry::class); }
     public function enrolments() { return $this->hasMany(Enrolment::class); }

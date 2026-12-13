@@ -47,15 +47,16 @@ class LessonController extends CrudController
                     'rules' => ['nullable', 'string'],
                 ],
                 'video_url' => [
-                    'label' => 'Video URL (private — never shown publicly)',
+                    'label' => 'Video URL — YouTube unlisted / Vimeo / Bunny / MP4 (private, enrolled only)',
                     'type' => 'url',
                     'rules' => ['nullable', 'url', 'max:500'],
                 ],
                 'notes_path' => [
-                    'label' => 'Notes PDF',
+                    'label' => 'Notes PDF (private — enrolled students only)',
                     'type' => 'file',
                     'rules' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
-                    'folder' => 'lessons',
+                    'folder' => 'lesson-notes',
+                    'disk' => 'local',
                 ],
                 'duration_minutes' => [
                     'label' => 'Duration (minutes)',

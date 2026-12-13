@@ -69,7 +69,12 @@
                                 <ul class="mt-4 space-y-2.5">
                                     @foreach ($chapter->lessons as $lesson)
                                         <li class="flex flex-wrap items-center gap-2 text-[15px] font-medium text-navy">
-                                            <span class="text-success" aria-hidden="true">✓</span> {{ $lesson->title }}
+                                            <span class="text-success" aria-hidden="true">{{ $lesson->is_free_preview ? '▶️' : '🔒' }}</span>
+                                            @if ($lesson->is_free_preview)
+                                                <a href="{{ route('learn.show', [$course, $lesson]) }}" class="text-primary underline">{{ $lesson->title }}</a>
+                                            @else
+                                                {{ $lesson->title }}
+                                            @endif
                                             @if ($lesson->duration_minutes)
                                                 <span class="caption text-muted">({{ $lesson->duration_minutes }} min)</span>
                                             @endif
@@ -83,7 +88,7 @@
                         </div>
                     @endforeach
                 </div>
-                <p class="caption mt-4 text-muted">Lesson videos and notes open for enrolled students.</p>
+                <p class="caption mt-4 text-muted">Free preview lessons are open to everyone. All other lesson videos and notes open for enrolled students.</p>
             @else
                 <p class="mt-3 text-muted">The chapter-wise syllabus for this course will be published soon. Send an enquiry for details.</p>
                 <ul class="mt-5 space-y-3">

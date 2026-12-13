@@ -4,13 +4,14 @@
 -- Schema for ALL tables; data rows excluded for: users (admin is created
 -- at runtime from ADMIN_* env vars; students register themselves),
 -- sessions, cache, cache_locks, jobs, job_batches, failed_jobs,
--- password_reset_tokens, enquiries, enrolments, orders, coupons.
+-- password_reset_tokens, enquiries, enrolments, orders, coupons,
+-- lesson_progress. No lessons seeded (academy adds real video URLs).
 -- Payment settings rows are placeholders (manual bank/wallet details
 -- blank until the academy adds them; gateway secrets are env-only).
 -- TEMPORARY fallback only: loaded into /tmp on Vercel cold start when no
--- external database is configured. Student accounts/enrolments/orders
--- created on Vercel reset on cold start until Neon/external DB is
--- connected. Replace with Neon/external DB.
+-- external database is configured. Student accounts/enrolments/orders/
+-- lesson progress created on Vercel reset on cold start until
+-- Neon/external DB is connected. Replace with Neon/external DB.
 
 BEGIN TRANSACTION;
 CREATE TABLE "academic_levels" ("id" integer primary key autoincrement not null, "name" varchar not null, "slug" varchar not null, "range_label" varchar, "description" text, "image" varchar, "icon" varchar, "sort_order" integer not null default '0', "status" varchar not null default 'published', "created_at" datetime, "updated_at" datetime);
@@ -77,6 +78,7 @@ INSERT INTO "faqs" VALUES(5,'How can I enrol or ask about fees?','Message us on 
 INSERT INTO "faqs" VALUES(6,'How can I contact the academy?','WhatsApp: 9843543297. You can also follow us on Facebook (facebook.com/Aarem99) and YouTube (@Aaremonline-Educationalacademy).','General',6,'published','2026-12-13 12:08:20','2026-12-13 12:08:20');
 CREATE TABLE "job_batches" ("id" varchar not null, "name" varchar not null, "total_jobs" integer not null, "pending_jobs" integer not null, "failed_jobs" integer not null, "failed_job_ids" text not null, "options" text, "cancelled_at" integer, "created_at" integer not null, "finished_at" integer, primary key ("id"));
 CREATE TABLE "jobs" ("id" integer primary key autoincrement not null, "queue" varchar not null, "payload" text not null, "attempts" integer not null, "reserved_at" integer, "available_at" integer not null, "created_at" integer not null);
+CREATE TABLE "lesson_progress" ("id" integer primary key autoincrement not null, "user_id" integer not null, "lesson_id" integer not null, "completed_at" datetime, "last_position_seconds" integer, "last_opened_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade, foreign key("lesson_id") references "lessons"("id") on delete cascade);
 CREATE TABLE "lessons" ("id" integer primary key autoincrement not null, "chapter_id" integer not null, "title" varchar not null, "slug" varchar, "description" text, "video_url" varchar, "notes_path" varchar, "duration_minutes" integer, "is_free_preview" tinyint(1) not null default '0', "sort_order" integer not null default '0', "status" varchar not null default 'published', "created_at" datetime, "updated_at" datetime, foreign key("chapter_id") references "chapters"("id") on delete cascade);
 CREATE TABLE "live_classes" ("id" integer primary key autoincrement not null, "course_id" integer, "teacher_id" integer, "semester_id" integer, "subject_id" integer, "title" varchar not null, "topic" varchar, "starts_at" datetime, "duration_minutes" integer, "meeting_link" varchar, "recording_url" varchar, "featured" tinyint(1) not null default ('0'), "status" varchar not null default ('scheduled'), "sort_order" integer not null default ('0'), "created_at" datetime, "updated_at" datetime, "program_id" integer, foreign key("subject_id") references subjects("id") on delete set null on update no action, foreign key("semester_id") references semesters("id") on delete set null on update no action, foreign key("teacher_id") references teachers("id") on delete set null on update no action, foreign key("course_id") references courses("id") on delete set null on update no action, foreign key("program_id") references "programs"("id") on delete set null);
 INSERT INTO "live_classes" VALUES(1,1,1,20,16,'Derivative Finance — BBA 8th Semester','Value of an Option — binomial model numericals',NULL,NULL,NULL,NULL,1,'scheduled',1,'2026-12-13 12:08:18','2026-12-13 12:19:07',5);
@@ -99,6 +101,7 @@ INSERT INTO "migrations" VALUES(8,'2026_12_13_000005_add_live_class_to_enquiries
 INSERT INTO "migrations" VALUES(9,'2026_12_13_000006_pivot_to_bachelor_master_programs',2);
 INSERT INTO "migrations" VALUES(10,'2026_12_13_000007_student_accounts_and_enrolments',3);
 INSERT INTO "migrations" VALUES(11,'2026_12_13_000008_create_orders_and_coupons_tables',4);
+INSERT INTO "migrations" VALUES(12,'2026_12_13_000009_create_lesson_progress_table',5);
 CREATE TABLE "orders" ("id" integer primary key autoincrement not null, "order_number" varchar not null, "user_id" integer not null, "enrolment_id" integer, "course_id" integer not null, "coupon_id" integer, "coupon_code" varchar, "amount" numeric not null, "discount" numeric not null default '0', "total" numeric not null, "currency" varchar not null default 'NPR', "status" varchar not null default 'pending', "payment_method" varchar, "gateway_ref" varchar, "receipt_path" varchar, "note" text, "meta" text, "paid_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade, foreign key("enrolment_id") references "enrolments"("id") on delete set null, foreign key("course_id") references "courses"("id") on delete cascade, foreign key("coupon_id") references "coupons"("id") on delete set null);
 CREATE TABLE "password_reset_tokens" ("email" varchar not null, "token" varchar not null, "created_at" datetime, primary key ("email"));
 CREATE TABLE "program_subject" ("id" integer primary key autoincrement not null, "program_id" integer not null, "subject_id" integer not null, "created_at" datetime, "updated_at" datetime, foreign key("program_id") references "programs"("id") on delete cascade, foreign key("subject_id") references "subjects"("id") on delete cascade);
@@ -261,23 +264,6 @@ CREATE UNIQUE INDEX "orders_order_number_unique" on "orders" ("order_number");
 CREATE INDEX "orders_status_index" on "orders" ("status");
 CREATE INDEX "orders_payment_method_index" on "orders" ("payment_method");
 CREATE INDEX "orders_gateway_ref_index" on "orders" ("gateway_ref");
+CREATE UNIQUE INDEX "lesson_progress_user_id_lesson_id_unique" on "lesson_progress" ("user_id", "lesson_id");
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('migrations',11);
-INSERT INTO "sqlite_sequence" VALUES('enquiries',2);
-INSERT INTO "sqlite_sequence" VALUES('academic_levels',6);
-INSERT INTO "sqlite_sequence" VALUES('semesters',24);
-INSERT INTO "sqlite_sequence" VALUES('subjects',28);
-INSERT INTO "sqlite_sequence" VALUES('semester_subject',81);
-INSERT INTO "sqlite_sequence" VALUES('program_subject',52);
-INSERT INTO "sqlite_sequence" VALUES('teachers',1);
-INSERT INTO "sqlite_sequence" VALUES('course_teacher',8);
-INSERT INTO "sqlite_sequence" VALUES('articles',2);
-INSERT INTO "sqlite_sequence" VALUES('faqs',6);
-INSERT INTO "sqlite_sequence" VALUES('settings',23);
-INSERT INTO "sqlite_sequence" VALUES('programs',10);
-INSERT INTO "sqlite_sequence" VALUES('course_program',15);
-INSERT INTO "sqlite_sequence" VALUES('courses',8);
-INSERT INTO "sqlite_sequence" VALUES('live_classes',8);
-INSERT INTO "sqlite_sequence" VALUES('study_materials',4);
-INSERT INTO "sqlite_sequence" VALUES('users',1);
 COMMIT;

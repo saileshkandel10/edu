@@ -18,6 +18,8 @@ use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\CouponController as AdminCouponController;
+use App\Http\Controllers\Admin\CurriculumController as AdminCurriculumController;
+use App\Http\Controllers\LearnController;
 use App\Http\Controllers\Admin\EnrolmentController as AdminEnrolmentController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\StudentController as AdminStudentController;
@@ -142,6 +144,15 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')->name('verification.send');
 });
 
+// Batch 6 — recorded lesson player. Preview lessons are public;
+// others need an approved enrolment (enforced in the controller).
+Route::get('/learn/{course:slug}/{lesson}', [LearnController::class, 'show'])->name('learn.show');
+Route::get('/learn/{course:slug}/{lesson}/notes', [LearnController::class, 'notes'])->name('learn.notes');
+Route::middleware(['auth', 'throttle:60,1'])->group(function () {
+    Route::post('/learn/{course:slug}/{lesson}/complete', [LearnController::class, 'complete'])->name('learn.complete');
+    Route::post('/learn/{course:slug}/{lesson}/position', [LearnController::class, 'position'])->name('learn.position');
+});
+
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/refund-policy', [PageController::class, 'refundPolicy'])->name('refund-policy');
@@ -203,6 +214,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/orders/{order}/verify', [AdminOrderController::class, 'verify'])->name('orders.verify');
         Route::patch('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->name('orders.refund');
         Route::resource('coupons', AdminCouponController::class)->except('show');
+
+        // Batch 6 — curriculum manager + student progress.
+        Route::get('/curriculum', [AdminCurriculumController::class, 'index'])->name('curriculum.index');
+        Route::get('/curriculum/{course}', [AdminCurriculumController::class, 'show'])->name('curriculum.show');
+        Route::get('/curriculum/{course}/progress', [AdminCurriculumController::class, 'progress'])->name('curriculum.progress');
+        Route::post('/curriculum/reorder/{type}/{id}', [AdminCurriculumController::class, 'reorder'])
+            ->whereIn('type', ['chapter', 'lesson'])->name('curriculum.reorder');
+        Route::post('/curriculum/chapters/{chapter}/bulk-lessons', [AdminCurriculumController::class, 'bulkLessons'])->name('curriculum.bulk-lessons');
 
         Route::get('/students', [AdminStudentController::class, 'index'])->name('students.index');
         Route::get('/students/{student}', [AdminStudentController::class, 'show'])->name('students.show');
