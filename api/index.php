@@ -53,6 +53,83 @@ if (getenv('VERCEL')) {
             mkdir($dir, 0777, true);
         }
     }
+
+    /*
+    |----------------------------------------------------------------------
+    | TEMPORARY self-contained database fallback
+    |----------------------------------------------------------------------
+    |
+    | Vercel has no database of its own. Until an external database
+    | (Neon Postgres / external MySQL) is configured, seed a throwaway
+    | SQLite database in /tmp from database/vercel-seed.sql on cold
+    | start so the site runs at all. This is EPHEMERAL: /tmp resets on
+    | cold starts and differs per instance, so enquiries, admin edits
+    | and uploads do NOT persist. Setting DB_HOST or DATABASE_URL in
+    | the Vercel Environment Variables disables this fallback entirely
+    | and the external database is used instead — do that for real use.
+    |
+    */
+    $hasExternalDb = getenv('DB_HOST') || getenv('DATABASE_URL');
+
+    if (! $hasExternalDb) {
+        foreach (['DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => '/tmp/aarem.sqlite'] as $key => $value) {
+            if (! getenv($key)) {
+                putenv("{$key}={$value}");
+                $_ENV[$key] = $value;
+                $_SERVER[$key] = $value;
+            }
+        }
+
+        $sqlitePath = getenv('DB_DATABASE') ?: '/tmp/aarem.sqlite';
+
+        try {
+            if (! file_exists($sqlitePath) || filesize($sqlitePath) === 0) {
+                $seedSql = file_get_contents(__DIR__.'/../database/vercel-seed.sql');
+                // Build in a temp file, then rename, so a concurrent
+                // request never sees a half-seeded database.
+                $tmpPath = $sqlitePath.'.tmp.'.getmypid();
+                $pdo = new PDO('sqlite:'.$tmpPath);
+                $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                $pdo->exec($seedSql);
+                $pdo = null;
+                rename($tmpPath, $sqlitePath);
+            }
+
+            // Admin user comes only from Vercel Environment Variables;
+            // no credentials are committed in the seed dump.
+            $adminEmail = getenv('ADMIN_EMAIL');
+            $adminPassword = getenv('ADMIN_PASSWORD');
+
+            if ($adminEmail && $adminPassword) {
+                $pdo = new PDO('sqlite:'.$sqlitePath);
+                $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                $adminCount = (int) $pdo
+                    ->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")
+                    ->fetchColumn();
+
+                if ($adminCount === 0) {
+                    $now = gmdate('Y-m-d H:i:s');
+                    $stmt = $pdo->prepare(
+                        'INSERT INTO users (name, email, email_verified_at, password, role, created_at, updated_at)
+                         VALUES (?, ?, ?, ?, ?, ?, ?)'
+                    );
+                    $stmt->execute([
+                        getenv('ADMIN_NAME') ?: 'Aarem Admin',
+                        $adminEmail,
+                        $now,
+                        password_hash($adminPassword, PASSWORD_BCRYPT),
+                        'admin',
+                        $now,
+                        $now,
+                    ]);
+                }
+
+                $pdo = null;
+            }
+        } catch (Throwable $e) {
+            error_log('[aarem-vercel-fallback] '.$e->getMessage());
+        }
+    }
 }
 
 // Forward Vercel requests to Laravel's normal front controller.

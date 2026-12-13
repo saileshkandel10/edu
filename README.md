@@ -277,11 +277,24 @@ null); the runtime runs `composer install` itself.
 
 **Important limits:** Vercel's filesystem is read-only except `/tmp`,
 there are no queue workers or scheduler, and **Vercel has no MySQL**.
-An external database is required. Admin file uploads (teacher photos,
-course thumbnails, material PDFs) are written to local disk and will
-**not persist** on Vercel — use image URLs / external links for now, or
-add S3/Vercel Blob storage later. Enquiries, admin login and all site
-content persist in the external database.
+An external database is required for real use. Admin file uploads
+(teacher photos, course thumbnails, material PDFs) are written to
+local disk and will **not persist** on Vercel — use image URLs /
+external links for now, or add S3/Vercel Blob storage later.
+Enquiries, admin login and all site content persist in the external
+database.
+
+**Temporary fallback (no external database yet):** if neither
+`DB_HOST` nor `DATABASE_URL` is set in the Vercel Environment
+Variables, `api/index.php` seeds a throwaway SQLite database in
+`/tmp` from `database/vercel-seed.sql` (the real Aarem content;
+no users, enquiries or secrets in the dump) on cold start, and
+creates the admin user from `ADMIN_NAME` / `ADMIN_EMAIL` /
+`ADMIN_PASSWORD` environment variables if set. This makes the site
+run immediately, but it is **ephemeral**: `/tmp` resets on cold
+starts and differs per instance, so enquiries, admin edits and
+uploads do **not** persist. Set the external `DB_*` variables
+below to disable the fallback — that is the real deployment.
 
 ### 1. Create the external database (do this first)
 
