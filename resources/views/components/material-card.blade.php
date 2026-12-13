@@ -13,7 +13,7 @@
             <a href="{{ route('materials.download', $material->slug) }}"
                class="btn inline-flex rounded-lg bg-primary px-4 py-2.5 text-white hover:bg-primary-dark">Download Free</a>
         @else
-            <button type="button" class="btn rounded-lg border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary"
+            <button type="button" class="btn rounded-lg border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary"
                     @click="$dispatch('open-enquiry', { title: @js('Study Materials: '.$material->title), type: 'general', subject: @js('Study materials: '.$material->title) })">Request Materials</button>
         @endif
     </div>

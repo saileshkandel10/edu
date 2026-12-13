@@ -5,7 +5,7 @@
 <div class="card p-4">
     <div class="flex flex-wrap items-start gap-3">
         <div class="min-w-0 flex-1">
-            <p class="font-semibold text-navy">{{ $class->title }}</p>
+            <p class="font-semibold text-heading">{{ $class->title }}</p>
             <p class="caption text-muted">
                 @if ($showCourse && $class->course){{ $class->course->title }} · @endif
                 @if ($class->program){{ $class->program->name }}@if ($class->semester) · {{ $class->semester->name }}@endif · @endif
@@ -13,13 +13,13 @@
                 @if ($class->topic) · {{ $class->topic }}@endif
             </p>
             <p class="mt-1.5 flex flex-wrap items-center gap-2">
-                <span class="chip {{ $class->state === 'live' ? 'bg-red-50 text-red-700' : ($class->starts_at && $class->status === 'scheduled' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-navy') }}">
+                <span class="chip {{ $class->state === 'live' ? 'bg-red-50 text-red-700' : ($class->starts_at && $class->status === 'scheduled' ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-heading') }}">
                     {{ $class->state === 'cancelled' ? 'Cancelled' : $class->when_label }}
                 </span>
                 @if (in_array($class->state, ['live', 'joinable'], true))
                     <span class="chip bg-success/10 text-success">{{ $class->state_label }}</span>
                 @elseif ($class->state === 'upcoming' && $class->starts_at->lte(now()->addDay()))
-                    <span class="chip bg-accent/15 text-navy"
+                    <span class="chip bg-accent/15 text-heading"
                           x-data="{ left: '', tick() { const s = Math.max(0, Math.floor((new Date('{{ $class->starts_at->toIso8601String() }}') - Date.now()) / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); this.left = s === 0 ? 'Starting now' : 'Starts in ' + (h ? h + 'h ' : '') + m + 'm'; } }"
                           x-init="tick(); setInterval(() => tick(), 30000)" x-text="left">
                         Starts {{ $class->starts_at->timezone('Asia/Kathmandu')->diffForHumans() }}
@@ -43,7 +43,7 @@
             @endif
             @if ($class->recording_visible && $class->state !== 'live')
                 <a href="{{ route('live-classes.recording', $class) }}"
-                   class="btn rounded-xl border border-line px-4 py-2.5 text-navy hover:border-primary hover:text-primary">▶ Watch Recording</a>
+                   class="btn rounded-xl border border-line px-4 py-2.5 text-heading hover:border-primary hover:text-primary">▶ Watch Recording</a>
             @endif
         </div>
     </div>

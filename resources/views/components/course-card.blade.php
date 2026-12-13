@@ -8,7 +8,7 @@
         @elseif ($course->subtitle)
             <span class="chip absolute left-3 top-3 bg-navy/90 text-white">{{ $course->subtitle }}</span>
         @endif
-        <span class="chip absolute right-3 top-3 bg-accent text-navy">{{ $course->type_label }}</span>
+        <span class="chip absolute right-3 top-3 bg-accent text-heading">{{ $course->type_label }}</span>
     </a>
     <div class="flex flex-1 flex-col p-5">
         <p class="caption font-semibold uppercase tracking-wide text-primary">{{ $course->subject?->name ?? 'Course' }}</p>
@@ -21,7 +21,7 @@
             · {{ $course->duration_text ?: 'Duration: to be announced' }}
         </p>
         <div class="mt-auto flex items-center justify-between gap-3 pt-4">
-            <span class="text-[15px] font-bold text-navy">
+            <span class="text-[15px] font-bold text-heading">
                 @if ($course->discount_price && $course->price && (float) $course->discount_price < (float) $course->price)
                     {{ $course->price_label }}
                     <span class="caption font-medium text-muted line-through">NPR {{ number_format((float) $course->price) }}</span>

@@ -3,7 +3,7 @@
 @section('heading', 'Orders')
 @section('content')
     @if ($pendingVerification > 0)
-        <div class="mb-5 rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm font-semibold text-navy">
+        <div class="mb-5 rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm font-semibold text-heading">
             {{ $pendingVerification }} manual payment(s) waiting for receipt verification.
             <a class="text-primary underline" href="{{ route('admin.orders.index', ['status' => 'pending_verification']) }}">Review now</a>
         </div>

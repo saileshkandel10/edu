@@ -6,24 +6,24 @@
         <p class="caption font-semibold uppercase tracking-wide text-primary">Checkout</p>
         <h1 class="h-section mt-1">{{ $course->title }}</h1>
         <p class="mt-2 flex flex-wrap gap-1.5">
-            @if ($course->program_label)<span class="chip bg-primary/10 text-primary">{{ $course->program_label }}</span>@endif
-            @if ($course->semester)<span class="chip bg-primary/10 text-primary">{{ $course->semester->name }}</span>@endif
-            <span class="chip bg-accent/15 text-navy">{{ $course->type_label }}</span>
+            @if ($course->program_label)<span class="chip bg-primary-light/60 text-primary-dark">{{ $course->program_label }}</span>@endif
+            @if ($course->semester)<span class="chip bg-primary-light/60 text-primary-dark">{{ $course->semester->name }}</span>@endif
+            <span class="chip bg-accent/15 text-heading">{{ $course->type_label }}</span>
         </p>
 
         <div class="card mt-6 p-6">
             <dl class="space-y-2 text-[15px]">
-                <div class="flex justify-between gap-4"><dt class="text-muted">Course fee</dt><dd class="font-semibold text-navy">NPR {{ number_format((float) $course->effective_price, 2) }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-muted">Course fee</dt><dd class="font-semibold text-heading">NPR {{ number_format((float) $course->effective_price, 2) }}</dd></div>
                 @if ($discount > 0)
                     <div class="flex justify-between gap-4"><dt class="text-muted">Coupon {{ $coupon?->code }} ({{ $coupon?->label }})</dt><dd class="font-semibold text-success">− NPR {{ number_format($discount, 2) }}</dd></div>
                 @endif
-                <div class="flex justify-between gap-4 border-t border-line pt-2"><dt class="font-semibold text-navy">Total to pay</dt><dd class="font-heading text-xl font-bold text-navy">NPR {{ number_format($total, 2) }}</dd></div>
+                <div class="flex justify-between gap-4 border-t border-line pt-2"><dt class="font-semibold text-heading">Total to pay</dt><dd class="font-heading text-xl font-bold text-heading">NPR {{ number_format($total, 2) }}</dd></div>
             </dl>
 
             <form method="GET" action="{{ route('checkout.show', $course) }}" class="mt-5 flex gap-2">
                 <input type="text" name="coupon" value="{{ request('coupon') }}" placeholder="Coupon code (if any)"
                        class="input uppercase" aria-label="Coupon code">
-                <button type="submit" class="btn shrink-0 rounded-xl border border-line px-4 py-2.5 text-navy hover:border-primary hover:text-primary">Apply</button>
+                <button type="submit" class="btn shrink-0 rounded-xl border border-line px-4 py-2.5 text-heading hover:border-primary hover:text-primary">Apply</button>
             </form>
             @if (request('coupon') && ! $coupon)
                 <p class="caption mt-2 text-red-700">That coupon code was not found.</p>
@@ -34,7 +34,7 @@
 
         @if ((float) $course->effective_price <= 0)
             <div class="card mt-6 p-6 text-center">
-                <p class="text-[15px] font-semibold text-navy">This course is free.</p>
+                <p class="text-[15px] font-semibold text-heading">This course is free.</p>
                 <form method="POST" action="{{ route('enrol.store', $course) }}" class="mt-4">
                     @csrf
                     <button type="submit" class="btn rounded-xl bg-primary px-6 py-3 text-white hover:bg-primary-dark">Enrol Free</button>
@@ -42,7 +42,7 @@
             </div>
         @elseif (empty($methods))
             <div class="card mt-6 border-accent/50 bg-accent/10 p-6">
-                <p class="text-[15px] font-semibold text-navy">Online payment is not configured yet.</p>
+                <p class="text-[15px] font-semibold text-heading">Online payment is not configured yet.</p>
                 <p class="mt-1 text-[15px] text-muted">eSewa, Khalti and manual payment details have not been set up by the academy yet.
                     Please request enrolment and confirm payment on WhatsApp instead — no money is taken here.</p>
                 <div class="mt-4 flex flex-wrap gap-2">
@@ -61,8 +61,8 @@
                         @if (in_array($key, $methods, true))
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line px-4 py-3 hover:border-primary">
                                 <input type="radio" name="payment_method" value="{{ $key }}" required
-                                       @checked(old('payment_method', $methods[0]) === $key) class="h-4 w-4 accent-[#2563eb]">
-                                <span class="text-[15px] font-semibold text-navy">{{ $label }}</span>
+                                       @checked(old('payment_method', $methods[0]) === $key) class="h-4 w-4 accent-[#5A4BDA]">
+                                <span class="text-[15px] font-semibold text-heading">{{ $label }}</span>
                             </label>
                         @else
                             <div class="flex items-center gap-3 rounded-xl border border-dashed border-line px-4 py-3 opacity-60">

@@ -530,9 +530,12 @@ enrolled students through the checked Join redirect.
   Eloquent models managed from the custom Blade admin (Batch 3).
   `app/Support/DemoData.php` remains only as the DemoContentSeeder source
   for clearly-marked demonstration content.
-- Design system: #2563EB / #14213D / #F59E0B / #F8FAFC, Plus Jakarta Sans
-  headings, Inter body/UI, Noto Sans Devanagari Nepali, clamp() typography
-  scale (hero 60→38px, H2 40→30, H3 28→23, cards 20→18, body 16→15/1.7).
+- Design system (updated 2026-12-13): primary #5A4BDA, primary-dark
+  #4437B8, primary-light #D2CCFF, secondary #2E6ACC, accent #FF6D0A,
+  background #FFFFFF, surface #F8F9FC, heading #1B2124, text #64748B,
+  border #EAECEF (exact :root variables in resources/css/app.css).
+  Inter everywhere (H1 38/700, H2 32/700, H3 18/600, H4 16/600,
+  body 14–16/400), Noto Sans Devanagari for Nepali.
 - Enquiry/contact/notify-me forms save to the admin inbox (Batch 3).
   Login/register are UI-only with an honest "opens with student accounts"
   notice until Batch 4.

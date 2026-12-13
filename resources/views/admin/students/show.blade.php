@@ -8,7 +8,7 @@
             <h2 class="font-heading text-xl font-bold">{{ $student->name }}</h2>
             <dl class="mt-4 space-y-2 text-sm">
                 <div><dt class="caption text-muted">Email</dt><dd>{{ $student->email }}
-                    @if ($student->hasVerifiedEmail())<span class="chip bg-success/10 text-success">✓ verified</span>@else<span class="chip bg-accent/15 text-navy">not verified</span>@endif</dd></div>
+                    @if ($student->hasVerifiedEmail())<span class="chip bg-success/10 text-success">✓ verified</span>@else<span class="chip bg-accent/15 text-heading">not verified</span>@endif</dd></div>
                 <div><dt class="caption text-muted">Phone / WhatsApp</dt><dd>{{ $student->phone ?: '—' }}</dd></div>
                 <div><dt class="caption text-muted">Study</dt><dd>{{ $student->study_label ?: '—' }}</dd></div>
                 <div><dt class="caption text-muted">Registered</dt><dd>{{ $student->created_at->format('d M Y') }}</dd></div>
@@ -24,7 +24,7 @@
                 @forelse ($enrolments as $enrolment)
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line py-2.5 last:border-0">
                         <span class="text-sm">
-                            <a href="{{ route('admin.enrolments.show', $enrolment) }}" class="font-semibold text-navy hover:text-primary">{{ $enrolment->course?->title }}</a>
+                            <a href="{{ route('admin.enrolments.show', $enrolment) }}" class="font-semibold text-heading hover:text-primary">{{ $enrolment->course?->title }}</a>
                             <span class="caption block text-muted">Requested {{ $enrolment->requested_at?->format('d M Y') }}</span>
                         </span>
                         <span class="chip {{ $enrolment->status_badge_classes }}">{{ $enrolment->status_label }}</span>

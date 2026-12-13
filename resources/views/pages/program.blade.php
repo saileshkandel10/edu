@@ -11,7 +11,7 @@
             <div class="mt-5 flex flex-wrap gap-2">
                 @foreach ($semesters as $semester)
                     <a href="{{ route('courses.index', ['program' => $program->slug, 'semester' => $semester->slug]) }}"
-                       class="btn rounded-full border border-line bg-white px-4 py-2 text-navy hover:border-primary hover:text-primary">{{ $semester->name }}</a>
+                       class="btn rounded-full border border-line bg-white px-4 py-2 text-heading hover:border-primary hover:text-primary">{{ $semester->name }}</a>
                 @endforeach
             </div>
         @endif

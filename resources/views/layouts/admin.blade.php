@@ -59,19 +59,19 @@
                     @if ($label === 'Enquiries')
                         @php $newEnquiries = \App\Models\Enquiry::where('status', 'new')->count(); @endphp
                         @if ($newEnquiries > 0)
-                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-navy">{{ $newEnquiries }}</span>
+                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-heading">{{ $newEnquiries }}</span>
                         @endif
                     @endif
                     @if ($label === 'Orders')
                         @php $pendingVerify = \App\Models\Order::where('status', 'pending_verification')->count(); @endphp
                         @if ($pendingVerify > 0)
-                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-navy">{{ $pendingVerify }}</span>
+                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-heading">{{ $pendingVerify }}</span>
                         @endif
                     @endif
                     @if ($label === 'Enrolments')
                         @php $pendingEnrolments = \App\Models\Enrolment::where('status', 'pending')->count(); @endphp
                         @if ($pendingEnrolments > 0)
-                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-navy">{{ $pendingEnrolments }}</span>
+                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-heading">{{ $pendingEnrolments }}</span>
                         @endif
                     @endif
                 </a>

@@ -3,7 +3,7 @@
         @if ($paginator->onFirstPage())
             <span class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-muted opacity-50" aria-disabled="true">← Previous</span>
         @else
-            <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">← Previous</a>
+            <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary">← Previous</a>
         @endif
 
         @foreach ($elements as $element)
@@ -15,14 +15,14 @@
                     @if ($page == $paginator->currentPage())
                         <span class="btn rounded-xl bg-primary px-4 py-2.5 text-white" aria-current="page">{{ $page }}</span>
                     @else
-                        <a href="{{ $url }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">{{ $page }}</a>
+                        <a href="{{ $url }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary">{{ $page }}</a>
                     @endif
                 @endforeach
             @endif
         @endforeach
 
         @if ($paginator->hasMorePages())
-            <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">Next →</a>
+            <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary">Next →</a>
         @else
             <span class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-muted opacity-50" aria-disabled="true">Next →</span>
         @endif

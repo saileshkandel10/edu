@@ -5,16 +5,40 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-/* ArramEdu design tokens — exact brand system */
+/* Aarem design tokens — user palette 2026-12-13 (supersedes blue/navy/amber) */
+:root {
+  --primary: #5A4BDA;
+  --primary-dark: #4437B8;
+  --primary-light: #D2CCFF;
+  --secondary: #2E6ACC;
+  --accent: #FF6D0A;
+
+  --background: #FFFFFF;
+  --surface: #F8F9FC;
+  --heading: #1B2124;
+  --text: #64748B;
+  --border: #EAECEF;
+}
+
 @theme {
-    --color-primary: #2563eb;
-    --color-primary-dark: #1d4ed8;
-    --color-navy: #14213d;
-    --color-accent: #f59e0b;
-    --color-canvas: #f8fafc;
-    --color-ink: #14213d;
-    --color-muted: #64748b;
-    --color-line: #e2e8f0;
+    --color-primary: #5A4BDA;
+    --color-primary-dark: #4437B8;
+    --color-primary-light: #D2CCFF;
+    --color-secondary: #2E6ACC;
+    --color-accent: #FF6D0A;
+    --color-background: #FFFFFF;
+    --color-surface: #F8F9FC;
+    --color-heading: #1B2124;
+    --color-text: #64748B;
+    --color-border: #EAECEF;
+    /* Legacy token names kept as aliases so existing utilities adopt the
+       new palette: navy = dark purple sections, canvas = surface,
+       ink = heading, muted = text, line = border. */
+    --color-navy: #4437B8;
+    --color-canvas: #F8F9FC;
+    --color-ink: #1B2124;
+    --color-muted: #64748B;
+    --color-line: #EAECEF;
     --color-success: #16a34a;
 
     --font-heading: 'Inter', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
@@ -27,8 +51,8 @@ body {
     font-family: var(--font-sans);
     font-size: clamp(14px, 0.875rem + 0.25vw, 16px);
     line-height: 1.7;
-    color: var(--color-ink);
-    background: var(--color-canvas);
+    color: var(--heading);
+    background: var(--background);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
 }
@@ -50,7 +74,7 @@ body {
 .nav-link { font-size: 14px; font-weight: 600; line-height: 1.4; }
 .btn { font-size: 15px; font-weight: 600; line-height: 1.4; }
 
-h1, h2, h3, h4 { font-family: var(--font-heading); color: var(--color-navy); }
+h1, h2, h3, h4 { font-family: var(--font-heading); color: var(--heading); }
 @layer base {
     h1 { font-size: clamp(28px, 1.75rem + 2.2vw, 38px); font-weight: 700; line-height: 1.2; }
     h2 { font-size: clamp(24px, 1.5rem + 1.6vw, 32px); font-weight: 700; line-height: 1.25; }
@@ -67,24 +91,24 @@ p { max-width: 68ch; }
 .section { padding-block: clamp(3.5rem, 8vw, 6rem); }
 .card {
     background: #fff; border: 1px solid var(--color-line); border-radius: 16px;
-    box-shadow: 0 1px 2px rgb(20 33 61 / 0.04), 0 8px 24px -16px rgb(20 33 61 / 0.18);
+    box-shadow: 0 1px 2px rgb(27 33 36 / 0.04), 0 8px 24px -16px rgb(27 33 36 / 0.18);
 }
 .card-hover { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.card-hover:hover { transform: translateY(-3px); border-color: #c7d7f5;
-    box-shadow: 0 2px 4px rgb(20 33 61 / 0.05), 0 16px 32px -16px rgb(20 33 61 / 0.25); }
+.card-hover:hover { transform: translateY(-3px); border-color: var(--primary-light);
+    box-shadow: 0 2px 4px rgb(27 33 36 / 0.05), 0 16px 32px -16px rgb(27 33 36 / 0.25); }
 .chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px;
         padding: .2rem .65rem; font-size: 13px; font-weight: 600; line-height: 1.5; }
 .input {
     width: 100%; border: 1px solid var(--color-line); border-radius: 12px; background: #fff;
     padding: .7rem .9rem; font-size: 15px; line-height: 1.5; color: var(--color-ink);
 }
-.input:focus { outline: 2px solid rgb(37 99 235 / .35); outline-offset: 1px; border-color: var(--color-primary); }
+.input:focus { outline: 2px solid rgb(90 75 218 / .35); outline-offset: 1px; border-color: var(--color-primary); }
 .label { display: block; font-size: 14px; font-weight: 600; margin-bottom: .35rem; }
 [x-cloak] { display: none !important; }
 img { max-width: 100%; }
 
 /* Batch 9 accessibility: visible keyboard focus everywhere. */
-:focus-visible { outline: 3px solid rgb(245 158 11 / .8); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid rgb(255 109 10 / .8); outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
     .card-hover { transition: none; }
     .card-hover:hover { transform: none; }

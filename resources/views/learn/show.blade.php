@@ -45,7 +45,7 @@
                         <form method="POST" action="{{ route('learn.complete', [$course, $lesson]) }}">
                             @csrf
                             <input type="hidden" name="completed" value="{{ $progress?->is_completed ? 0 : 1 }}">
-                            <button class="btn rounded-xl {{ $progress?->is_completed ? 'border border-line bg-white text-navy' : 'bg-success text-white hover:brightness-95' }} px-4 py-2.5">
+                            <button class="btn rounded-xl {{ $progress?->is_completed ? 'border border-line bg-white text-heading' : 'bg-success text-white hover:brightness-95' }} px-4 py-2.5">
                                 {{ $progress?->is_completed ? '✓ Completed — undo' : 'Mark as complete' }}
                             </button>
                         </form>
@@ -53,10 +53,10 @@
                         <a href="{{ route('register') }}" class="btn rounded-xl bg-primary px-4 py-2.5 text-white hover:brightness-95">Create free account to track progress</a>
                     @endauth
                     @if ($lesson->notes_path)
-                        <a href="{{ route('learn.notes', [$course, $lesson]) }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">Download notes (PDF)</a>
+                        <a href="{{ route('learn.notes', [$course, $lesson]) }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary">Download notes (PDF)</a>
                     @endif
                     <span class="ml-auto flex gap-2">
-                        @if ($prev)<a href="{{ route('learn.show', [$course, $prev]) }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">← Previous</a>@endif
+                        @if ($prev)<a href="{{ route('learn.show', [$course, $prev]) }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary">← Previous</a>@endif
                         @if ($next)<a href="{{ route('learn.show', [$course, $next]) }}" class="btn rounded-xl bg-primary px-4 py-2.5 text-white hover:brightness-95">Next lesson →</a>@endif
                     </span>
                 </div>
@@ -75,7 +75,7 @@
                             <li>
                                 @if ($open)
                                     <a href="{{ route('learn.show', [$course, $l]) }}"
-                                       class="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[15px] {{ $l->id === $lesson->id ? 'bg-primary/10 font-semibold text-primary' : 'text-navy hover:bg-canvas' }}">
+                                       class="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[15px] {{ $l->id === $lesson->id ? 'bg-primary/10 font-semibold text-primary' : 'text-heading hover:bg-canvas' }}">
                                         <span aria-hidden="true">{{ in_array($l->id, $completedIds, true) ? '✅' : '▶️' }}</span>
                                         <span class="flex-1">{{ $l->title }}</span>
                                         @if ($l->is_free_preview)<span class="chip bg-success/10 text-success">Preview</span>@endif
@@ -92,7 +92,7 @@
                     </ul>
                 @endforeach
                 @unless ($canWatchAll)
-                    <a href="{{ route('courses.show', $course->slug) }}" class="btn mt-5 block rounded-xl bg-accent px-4 py-2.5 text-center font-semibold text-navy hover:brightness-95">Enrol to unlock all lessons</a>
+                    <a href="{{ route('courses.show', $course->slug) }}" class="btn mt-5 block rounded-xl bg-accent px-4 py-2.5 text-center font-semibold text-heading hover:brightness-95">Enrol to unlock all lessons</a>
                 @endunless
             </aside>
         </div>

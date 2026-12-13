@@ -7,7 +7,7 @@
         <p class="caption mt-1 text-muted">{{ collect([$teacher->qualification, $teacher->experience])->filter()->join(' · ') ?: 'Profile details to be announced' }}</p>
         <p class="mt-3 flex flex-wrap gap-1.5">
             @foreach (array_filter(array_map('trim', explode(',', (string) $teacher->subjects_text))) as $subject)
-                <span class="chip bg-primary/10 text-primary">{{ $subject }}</span>
+                <span class="chip bg-primary-light/60 text-primary-dark">{{ $subject }}</span>
             @endforeach
             @if ($teacher->levels_text)
                 <span class="chip bg-canvas text-muted">{{ $teacher->levels_text }}</span>

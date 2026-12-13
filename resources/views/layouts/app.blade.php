@@ -16,7 +16,7 @@
     <meta name="twitter:title" content="@yield('title', 'Aarem Online Educational Academy — Learn Smart. Achieve More.')">
     <meta name="twitter:description" content="@yield('meta_description', 'Online tuition for BBA, BBM, BIM, MBA and MBS students in Nepal. Learn Smart. Achieve More.')">
     <meta name="twitter:image" content="@yield('og_image', asset('images/hero-teacher.svg'))">
-    <meta name="theme-color" content="#14213D">
+    <meta name="theme-color" content="#5A4BDA">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     @if (config('analytics.google_site_verification'))
         <meta name="google-site-verification" content="{{ config('analytics.google_site_verification') }}">
@@ -40,7 +40,7 @@
         @endif
         @if (session('error'))
             <div class="wrap pt-5" role="alert">
-                <p class="rounded-xl bg-accent/15 px-4 py-3 text-[15px] font-medium text-navy">{{ session('error') }}</p>
+                <p class="rounded-xl bg-accent/15 px-4 py-3 text-[15px] font-medium text-heading">{{ session('error') }}</p>
             </div>
         @endif
         @yield('content')

@@ -11,10 +11,10 @@
             <p class="caption font-bold uppercase tracking-[0.14em] text-primary">Teacher Profile</p>
             <h1 class="h-section mt-2">{{ $teacher->name }}</h1>
             <dl class="mt-6 space-y-3 text-[15px]">
-                <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-navy">Qualification</dt><dd class="text-muted">{{ $teacher->qualification ?: 'To be announced' }}</dd></div>
-                <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-navy">Experience</dt><dd class="text-muted">{{ $teacher->experience ?: 'To be announced' }}</dd></div>
-                <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-navy">Subjects</dt><dd class="text-muted">{{ $teacher->subjects_text ?: 'To be announced' }}</dd></div>
-                <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-navy">Programs</dt><dd class="text-muted">{{ $teacher->levels_text ?: 'To be announced' }}</dd></div>
+                <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-heading">Qualification</dt><dd class="text-muted">{{ $teacher->qualification ?: 'To be announced' }}</dd></div>
+                <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-heading">Experience</dt><dd class="text-muted">{{ $teacher->experience ?: 'To be announced' }}</dd></div>
+                <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-heading">Subjects</dt><dd class="text-muted">{{ $teacher->subjects_text ?: 'To be announced' }}</dd></div>
+                <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-heading">Programs</dt><dd class="text-muted">{{ $teacher->levels_text ?: 'To be announced' }}</dd></div>
             </dl>
             @if ($teacher->philosophy)
                 <h2 class="h-card mt-8">Teaching Philosophy</h2>

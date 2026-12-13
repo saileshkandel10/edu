@@ -47,7 +47,7 @@
                 </select>
             </div>
             <label class="flex items-center gap-2 text-sm font-semibold">
-                <input type="checkbox" name="active" value="1" @checked(old('active', $coupon->active)) class="h-4 w-4 accent-[#2563eb]">
+                <input type="checkbox" name="active" value="1" @checked(old('active', $coupon->active)) class="h-4 w-4 accent-[#5A4BDA]">
                 Active
             </label>
         </div>

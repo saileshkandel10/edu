@@ -60,7 +60,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <p class="min-w-0 flex-1 font-semibold">{{ $lesson->title }}
                                     @if ($lesson->is_free_preview)<span class="chip bg-success/10 text-success">Free preview</span>@endif
-                                    @if (! $lesson->video_url)<span class="chip bg-accent/15 text-navy">No video yet</span>@endif
+                                    @if (! $lesson->video_url)<span class="chip bg-accent/15 text-heading">No video yet</span>@endif
                                     <span class="caption font-medium text-muted">{{ ucfirst($lesson->status) }}@if ($lesson->duration_minutes) · {{ $lesson->duration_minutes }} min @endif</span>
                                 </p>
                                 <form method="POST" action="{{ route('teacher.curriculum.reorder', ['lesson', $lesson->id]) }}">@csrf<input type="hidden" name="direction" value="up"><button class="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold" aria-label="Move lesson up">↑</button></form>

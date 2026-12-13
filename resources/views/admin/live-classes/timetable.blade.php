@@ -5,7 +5,7 @@
 <div class="mb-5 flex flex-wrap items-center gap-3">
     <p class="caption text-muted">Students join from 15 minutes before start. Meeting links are never public.</p>
     <a href="{{ route('admin.live-classes.create') }}" class="btn ml-auto rounded-xl bg-primary px-4 py-2.5 text-white hover:bg-primary-dark">+ New Live Class</a>
-    <a href="{{ route('admin.live-classes.index') }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">All Live Classes</a>
+    <a href="{{ route('admin.live-classes.index') }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary">All Live Classes</a>
 </div>
 
 @if (session('error'))

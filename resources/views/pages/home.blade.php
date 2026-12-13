@@ -6,9 +6,9 @@
 <section class="overflow-hidden border-b border-line bg-white">
     <div class="wrap grid items-center gap-12 py-12 lg:grid-cols-2 lg:py-16">
         <div>
-            <span class="chip bg-primary/10 text-primary">Welcome to Aarem Online Educational Academy</span>
+            <span class="chip bg-primary-light/60 text-primary-dark">Welcome to Aarem Online Educational Academy</span>
             <h1 class="h-hero mt-5">Quality Online Tuition for <span class="text-primary">Bachelor &amp; Master</span> Students</h1>
-            <p class="h-sub mt-3 text-navy">Learn Smart. <span class="text-accent">Achieve More.</span></p>
+            <p class="h-sub mt-3 text-heading">Learn Smart. <span class="text-accent">Achieve More.</span></p>
             <p class="lead mt-4 text-muted">
                 BBA, BBM, BIM, BBS, MBA and MBS online tuition with lecturer Ram Khadka — live classes
                 till board exam, recorded lectures, study material and old question solutions.
@@ -25,15 +25,15 @@
             <ul class="mt-2.5 flex flex-wrap gap-2" aria-label="Programs">
                 @forelse ($programs as $program)
                     <li><a href="{{ route('programs.show', $program->slug) }}"
-                           class="btn inline-flex items-center rounded-full border border-line bg-white px-4 py-2 text-navy transition hover:border-primary hover:bg-primary hover:text-white">{{ $program->name }}</a></li>
+                           class="btn inline-flex items-center rounded-full border border-line bg-white px-4 py-2 text-heading transition hover:border-primary hover:bg-primary hover:text-white">{{ $program->name }}</a></li>
                 @empty
                     @foreach (['bba' => 'BBA', 'bbm' => 'BBM', 'bim' => 'BIM', 'bbs' => 'BBS', 'mba' => 'MBA', 'mbs' => 'MBS'] as $slug => $label)
                         <li><a href="{{ route('programs.show', $slug) }}"
-                               class="btn inline-flex items-center rounded-full border border-line bg-white px-4 py-2 text-navy transition hover:border-primary hover:bg-primary hover:text-white">{{ $label }}</a></li>
+                               class="btn inline-flex items-center rounded-full border border-line bg-white px-4 py-2 text-heading transition hover:border-primary hover:bg-primary hover:text-white">{{ $label }}</a></li>
                     @endforeach
                 @endforelse
             </ul>
-            <ul class="mt-8 grid gap-3 text-[15px] font-medium text-navy sm:grid-cols-3">
+            <ul class="mt-8 grid gap-3 text-[15px] font-medium text-heading sm:grid-cols-3">
                 <li class="flex items-center gap-2"><span class="text-success" aria-hidden="true">✓</span> Expert Teaching</li>
                 <li class="flex items-center gap-2"><span class="text-success" aria-hidden="true">✓</span> Flexible Learning</li>
                 <li class="flex items-center gap-2"><span class="text-success" aria-hidden="true">✓</span> Live &amp; Recorded Classes</li>
@@ -47,7 +47,7 @@
         <div class="wrap grid grid-cols-2 gap-6 py-8 text-center lg:grid-cols-4">
             @foreach (['stats_facebook_followers' => 'Facebook Followers', 'stats_programs' => 'Programs Supported', 'stats_universities' => 'Universities Covered', 'stats_top_lecture_views' => 'Views on Top Lecture'] as $key => $stat)
                 <div>
-                    <p class="font-heading text-[32px] font-bold leading-tight text-navy">{{ filled($settings[$key] ?? null) ? $settings[$key] : '—' }}</p>
+                    <p class="font-heading text-[32px] font-bold leading-tight text-heading">{{ filled($settings[$key] ?? null) ? $settings[$key] : '—' }}</p>
                     <p class="caption font-semibold uppercase tracking-wide text-muted">{{ $stat }}</p>
                 </div>
             @endforeach
@@ -92,11 +92,11 @@
             desc="University subjects taught at Aarem. Filter by Bachelor or Master level." />
         <div class="mt-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filter subjects by level">
             <button type="button" @click="level = 'all'"
-                    :class="level === 'all' ? 'bg-primary text-white' : 'bg-white text-navy border border-line'"
+                    :class="level === 'all' ? 'bg-primary text-white' : 'bg-white text-heading border border-line'"
                     class="btn rounded-full px-4 py-2">All Subjects</button>
             @foreach ($levels as $lvl)
                 <button type="button" @click="level = '{{ $lvl->slug }}'"
-                        :class="level === '{{ $lvl->slug }}' ? 'bg-primary text-white' : 'bg-white text-navy border border-line'"
+                        :class="level === '{{ $lvl->slug }}' ? 'bg-primary text-white' : 'bg-white text-heading border border-line'"
                         class="btn rounded-full px-4 py-2">{{ $lvl->name }}</button>
             @endforeach
         </div>
@@ -127,11 +127,11 @@
         </div>
         <div class="mt-5 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filter courses by level">
             <button type="button" @click="level = 'all'"
-                    :class="level === 'all' ? 'bg-navy text-white' : 'bg-white text-navy border border-line'"
+                    :class="level === 'all' ? 'bg-navy text-white' : 'bg-white text-heading border border-line'"
                     class="btn rounded-full px-4 py-2">All Courses</button>
             @foreach ($levels as $lvl)
                 <button type="button" @click="level = '{{ $lvl->slug }}'"
-                        :class="level === '{{ $lvl->slug }}' ? 'bg-navy text-white' : 'bg-white text-navy border border-line'"
+                        :class="level === '{{ $lvl->slug }}' ? 'bg-navy text-white' : 'bg-white text-heading border border-line'"
                         class="btn rounded-full px-4 py-2">{{ $lvl->name }}</button>
             @endforeach
         </div>
@@ -165,10 +165,10 @@
         <div class="mt-8 flex justify-center" role="tablist" aria-label="Featured and upcoming classes">
             <div class="inline-flex rounded-full bg-white/10 p-1">
                 <button type="button" role="tab" :aria-selected="tab === 'featured'" @click="tab = 'featured'"
-                        :class="tab === 'featured' ? 'bg-white text-navy' : 'text-white'"
+                        :class="tab === 'featured' ? 'bg-white text-heading' : 'text-white'"
                         class="btn rounded-full px-5 py-2.5">Featured Classes</button>
                 <button type="button" role="tab" :aria-selected="tab === 'upcoming'" @click="tab = 'upcoming'"
-                        :class="tab === 'upcoming' ? 'bg-white text-navy' : 'text-white'"
+                        :class="tab === 'upcoming' ? 'bg-white text-heading' : 'text-white'"
                         class="btn rounded-full px-5 py-2.5">Upcoming Classes</button>
             </div>
         </div>
@@ -182,13 +182,13 @@
                                  width="640" height="360" loading="lazy" class="aspect-[16/9] w-full object-cover">
                             <div class="flex flex-1 flex-col p-5">
                                 <p class="flex flex-wrap gap-1.5">
-                                    @if ($fc->program)<span class="chip bg-primary/10 text-primary">{{ $fc->program->name }}{{ $fc->semester ? ' · '.$fc->semester->name : '' }}</span>@endif
-                                    @if ($fc->subject)<span class="chip bg-accent/15 text-navy">{{ $fc->subject->name }}</span>@endif
+                                    @if ($fc->program)<span class="chip bg-primary-light/60 text-primary-dark">{{ $fc->program->name }}{{ $fc->semester ? ' · '.$fc->semester->name : '' }}</span>@endif
+                                    @if ($fc->subject)<span class="chip bg-accent/15 text-heading">{{ $fc->subject->name }}</span>@endif
                                     <span class="chip bg-canvas text-muted">Live</span>
                                 </p>
                                 <h3 class="h-card mt-3">{{ $fc->title }}</h3>
                                 <p class="caption mt-1.5 text-muted">{{ $fc->topic ?: 'Topic to be announced' }} · {{ $fc->teacher?->name ?? 'Teacher to be announced' }}</p>
-                                <p class="caption mt-1 font-semibold text-accent">{{ $fc->schedule_label }}</p>
+                                <p class="caption mt-1 font-semibold text-primary">{{ $fc->schedule_label }}</p>
                                 <button type="button" class="btn mt-auto rounded-lg bg-primary px-4 py-2.5 text-white hover:bg-primary-dark"
                                         style="margin-top:1rem"
                                         @click="$dispatch('open-enquiry', { title: @js('Enquire: '.$fc->title), type: 'course', courseId: {{ $fc->course_id ?? 'null' }}, subject: @js('Featured class: '.$fc->title) })">View Details / Enquire</button>
@@ -212,9 +212,9 @@
                     <div class="min-w-0 flex-1">
                         <h3 class="h-card">{{ $uc->title }}</h3>
                         <p class="caption mt-1 text-muted">{{ $uc->topic ?: 'Topic to be announced' }} · {{ $uc->teacher?->name ?? 'Teacher to be announced' }}</p>
-                        <p class="caption mt-1 font-semibold text-accent">{{ $uc->schedule_label }}</p>
+                        <p class="caption mt-1 font-semibold text-primary">{{ $uc->schedule_label }}</p>
                     </div>
-                    <button type="button" class="btn shrink-0 rounded-lg border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary"
+                    <button type="button" class="btn shrink-0 rounded-lg border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary"
                             @click="$dispatch('open-enquiry', { title: @js('Notify Me: '.$uc->title), type: 'notify', liveClassId: {{ $uc->id }}, subject: @js('Notify me: '.$uc->title) })">Notify Me / Enquire</button>
                 </article>
             @empty
@@ -240,7 +240,7 @@
             <img src="{{ \App\Support\Media::url($teacher?->photo, 'images/teacher-placeholder.svg') }}" alt="Teacher photograph"
                  width="760" height="620" loading="lazy" class="w-full rounded-3xl border border-line shadow-xl">
             <div class="card absolute -bottom-5 left-5 px-4 py-3">
-                <p class="text-[14px] font-semibold text-navy">Photo coming soon</p>
+                <p class="text-[14px] font-semibold text-heading">Photo coming soon</p>
                 <p class="caption text-muted">Real profile coming soon</p>
             </div>
         </div>
@@ -253,10 +253,10 @@
             </p>
             @if ($teacher)
                 <dl class="mt-6 space-y-3 text-[15px]">
-                    <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-navy">Teacher</dt><dd class="text-muted">{{ $teacher->name }}</dd></div>
-                    <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-navy">Qualification</dt><dd class="text-muted">{{ $teacher->qualification ?: 'To be announced' }}</dd></div>
-                    <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-navy">Experience</dt><dd class="text-muted">{{ $teacher->experience ?: 'To be announced' }}</dd></div>
-                    <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-navy">Subjects</dt><dd class="text-muted">{{ collect([$teacher->subjects_text, $teacher->levels_text])->filter()->join(' · ') ?: 'To be announced' }}</dd></div>
+                    <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-heading">Teacher</dt><dd class="text-muted">{{ $teacher->name }}</dd></div>
+                    <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-heading">Qualification</dt><dd class="text-muted">{{ $teacher->qualification ?: 'To be announced' }}</dd></div>
+                    <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-heading">Experience</dt><dd class="text-muted">{{ $teacher->experience ?: 'To be announced' }}</dd></div>
+                    <div class="flex gap-3"><dt class="w-36 shrink-0 font-semibold text-heading">Subjects</dt><dd class="text-muted">{{ collect([$teacher->subjects_text, $teacher->levels_text])->filter()->join(' · ') ?: 'To be announced' }}</dd></div>
                 </dl>
             @else
                 <p class="mt-6 text-muted">Teacher profiles will be published here soon.</p>
@@ -279,11 +279,11 @@
                 @forelse ($upcomingClasses->take(2) as $uc)
                     <div class="card p-5">
                         <p class="flex flex-wrap gap-1.5">
-                            @if ($uc->program)<span class="chip bg-primary/10 text-primary">{{ $uc->program->name }}{{ $uc->semester ? ' · '.$uc->semester->name : '' }}</span>@endif
+                            @if ($uc->program)<span class="chip bg-primary-light/60 text-primary-dark">{{ $uc->program->name }}{{ $uc->semester ? ' · '.$uc->semester->name : '' }}</span>@endif
                             @if ($uc->subject)<span class="chip bg-canvas text-muted">{{ $uc->subject->name }}</span>@endif
                         </p>
                         <h3 class="h-card mt-3">{{ $uc->title }}</h3>
-                        <p class="caption mt-1.5 font-semibold text-accent">{{ $uc->schedule_label }}</p>
+                        <p class="caption mt-1.5 font-semibold text-primary">{{ $uc->schedule_label }}</p>
                     </div>
                 @empty
                     <div class="card p-5 sm:col-span-2">
@@ -293,7 +293,7 @@
             </div>
             <div class="mt-7 flex flex-wrap gap-3">
                 <x-buttons href="#featured-upcoming">Explore Live Classes</x-buttons>
-                <button type="button" class="btn rounded-xl border border-line bg-white px-5 py-3 text-navy hover:border-primary hover:text-primary"
+                <button type="button" class="btn rounded-xl border border-line bg-white px-5 py-3 text-heading hover:border-primary hover:text-primary"
                         @click="$dispatch('open-enquiry', { title: 'Live Class Enquiry', type: 'notify', subject: 'Live class enquiry' })">Ask About Live Classes</button>
             </div>
         </div>

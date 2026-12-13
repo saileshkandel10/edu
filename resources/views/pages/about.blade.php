@@ -26,14 +26,14 @@
         <div class="grid gap-4 sm:grid-cols-2">
             @foreach ($levels as $level)
                 <a href="{{ route('levels.show', $level->slug) }}" class="card card-hover block p-5">
-                    <p class="caption font-bold uppercase tracking-wide text-accent">{{ $level->range_label }}</p>
+                    <p class="caption font-bold uppercase tracking-wide text-primary">{{ $level->range_label }}</p>
                     <h3 class="h-card mt-1">{{ $level->name }}</h3>
                     <p class="mt-2 text-[15px] text-muted">{{ $level->description }}</p>
                 </a>
             @endforeach
             @foreach ($programs as $program)
                 <a href="{{ route('programs.show', $program->slug) }}" class="card card-hover block p-5">
-                    <p class="caption font-bold uppercase tracking-wide text-accent">{{ $program->academicLevel?->name }}</p>
+                    <p class="caption font-bold uppercase tracking-wide text-primary">{{ $program->academicLevel?->name }}</p>
                     <h3 class="h-card mt-1">{{ $program->name }} Online Tuition</h3>
                     <p class="mt-2 text-[15px] text-muted">{{ $program->description }}</p>
                 </a>

@@ -65,7 +65,7 @@
                 <a href="{{ $enrolment->user->whatsapp_url }}?text={{ urlencode('Namaste '.$enrolment->user->name.', this is Aarem Online Educational Academy about your enrolment in '.$enrolment->course?->title.'.') }}"
                    target="_blank" rel="noopener" class="btn mt-5 block rounded-xl bg-success px-5 py-3 text-center text-white hover:brightness-95">WhatsApp Student</a>
             @endif
-            <a href="{{ route('admin.students.show', $enrolment->user) }}" class="btn mt-3 block rounded-xl border border-line px-5 py-3 text-center text-navy hover:border-primary hover:text-primary">View Student Profile</a>
+            <a href="{{ route('admin.students.show', $enrolment->user) }}" class="btn mt-3 block rounded-xl border border-line px-5 py-3 text-center text-heading hover:border-primary hover:text-primary">View Student Profile</a>
         </aside>
     </div>
 @endsection

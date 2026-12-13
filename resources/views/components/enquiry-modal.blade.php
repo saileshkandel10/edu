@@ -81,7 +81,7 @@
                 <button type="submit" class="btn w-full rounded-xl bg-primary px-5 py-3 text-white hover:bg-primary-dark">Send Enquiry</button>
                 <a :href="'https://wa.me/{{ \App\Support\Site::whatsappNumber() }}?text=' + encodeURIComponent('Namaste Aarem Online Educational Academy, I want to enquire about: ' + (subject || title))"
                    target="_blank" rel="noopener"
-                   class="btn block w-full rounded-xl border border-line bg-white px-5 py-3 text-center text-navy hover:border-primary hover:text-primary">
+                   class="btn block w-full rounded-xl border border-line bg-white px-5 py-3 text-center text-heading hover:border-primary hover:text-primary">
                     Enquire on WhatsApp instead
                 </a>
             </form>

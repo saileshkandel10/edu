@@ -12,7 +12,7 @@
         </select>
         <div class="flex gap-2">
             <button type="submit" class="btn flex-1 rounded-xl bg-primary px-4 py-2.5 text-white hover:bg-primary-dark">Filter</button>
-            <a href="{{ route('admin.students.index') }}" class="btn rounded-xl border border-line px-4 py-2.5 text-navy">Reset</a>
+            <a href="{{ route('admin.students.index') }}" class="btn rounded-xl border border-line px-4 py-2.5 text-heading">Reset</a>
         </div>
     </form>
     <div class="card overflow-x-auto">
@@ -28,7 +28,7 @@
             @forelse ($students as $student)
                 <tr class="border-b border-line last:border-0 hover:bg-canvas">
                     <td class="px-4 py-3">
-                        <a href="{{ route('admin.students.show', $student) }}" class="font-semibold text-navy hover:text-primary">{{ $student->name }}</a>
+                        <a href="{{ route('admin.students.show', $student) }}" class="font-semibold text-heading hover:text-primary">{{ $student->name }}</a>
                         <span class="caption block text-muted">{{ $student->email }} · {{ $student->phone }}</span>
                     </td>
                     <td class="px-4 py-3">{{ $student->program?->name }}{{ $student->semester_number ? ' · '.\App\Models\Semester::ordinalName($student->semester_number) : '' }}</td>

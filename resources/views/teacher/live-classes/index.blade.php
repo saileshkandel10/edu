@@ -19,7 +19,7 @@
                     <tr class="border-b border-line/70 last:border-0 hover:bg-canvas">
                         <td class="px-3 py-3"><p class="font-semibold">{{ $class->title }}</p>
                             <p class="caption text-muted">{{ $class->course?->title ?? 'No course linked' }}@if ($class->topic) · {{ $class->topic }}@endif</p>
-                            @if (! $class->meeting_link && $class->status === 'scheduled')<span class="chip bg-accent/15 text-navy">No meeting link yet</span>@endif
+                            @if (! $class->meeting_link && $class->status === 'scheduled')<span class="chip bg-accent/15 text-heading">No meeting link yet</span>@endif
                         </td>
                         <td class="px-3 py-3">{{ $class->when_label }}</td>
                         <td class="px-3 py-3">{{ $class->platform_label ?? '—' }}</td>

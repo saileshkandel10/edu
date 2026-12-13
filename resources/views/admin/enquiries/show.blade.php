@@ -25,7 +25,7 @@
                     <p class="caption mt-1 text-muted">Source: {{ $enquiry->source }}</p>
                 @endif
             </div>
-            <span class="chip {{ $enquiry->status === 'new' ? 'bg-accent/20 text-navy' : 'bg-canvas text-muted' }}">{{ ucfirst($enquiry->status) }}</span>
+            <span class="chip {{ $enquiry->status === 'new' ? 'bg-accent/20 text-heading' : 'bg-canvas text-muted' }}">{{ ucfirst($enquiry->status) }}</span>
         </div>
 
         <div class="mt-6 whitespace-pre-line rounded-xl bg-canvas p-5 text-sm leading-relaxed">{{ $enquiry->message }}</div>

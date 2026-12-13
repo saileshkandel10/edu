@@ -11,7 +11,7 @@
                         <p class="caption text-muted">{{ $course->type_label }} · {{ ucfirst($course->status) }} · {{ $course->price_label }} (admin-managed)</p>
                     </div>
                     @if ($course->pending_count > 0)
-                        <span class="chip bg-accent/15 text-navy">{{ $course->pending_count }} pending</span>
+                        <span class="chip bg-accent/15 text-heading">{{ $course->pending_count }} pending</span>
                     @endif
                 </div>
                 <p class="caption mt-3 text-muted">{{ $course->enrolled_count }} enrolled · {{ $course->lessons_total }} lessons</p>

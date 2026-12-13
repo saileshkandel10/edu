@@ -17,7 +17,7 @@
             <p class="caption mt-1 text-muted">Attendance is recorded when a student clicks Join (15 min before class until it ends).</p>
         </div>
         <a href="{{ route('admin.live-classes.attendance-csv', $liveClass) }}" class="btn rounded-xl bg-primary px-4 py-2.5 text-white hover:bg-primary-dark">Export CSV</a>
-        <a href="{{ route('admin.live-classes.timetable') }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">← Timetable</a>
+        <a href="{{ route('admin.live-classes.timetable') }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary">← Timetable</a>
     </div>
 
     <div class="mt-5 overflow-x-auto">
@@ -33,7 +33,7 @@
             <tbody>
                 @forelse ($liveClass->attendance as $row)
                     <tr class="border-b border-line/70 last:border-0 hover:bg-canvas">
-                        <td class="px-3 py-3 font-semibold text-navy">{{ $row->user?->name ?? 'Deleted student' }}</td>
+                        <td class="px-3 py-3 font-semibold text-heading">{{ $row->user?->name ?? 'Deleted student' }}</td>
                         <td class="px-3 py-3">{{ $row->user?->email }}</td>
                         <td class="px-3 py-3">{{ $row->user?->phone ?? '—' }}</td>
                         <td class="px-3 py-3">{{ $row->joined_at->copy()->timezone('Asia/Kathmandu')->format('d M Y, h:i A') }}</td>

@@ -45,7 +45,7 @@
             </div>
             <div class="flex items-end gap-2">
                 <button type="submit" class="btn rounded-xl bg-primary px-5 py-3 text-white hover:bg-primary-dark">Apply Filters</button>
-                <a href="{{ route('materials') }}" class="btn rounded-xl border border-line bg-white px-5 py-3 text-navy">Clear</a>
+                <a href="{{ route('materials') }}" class="btn rounded-xl border border-line bg-white px-5 py-3 text-heading">Clear</a>
             </div>
         </form>
 

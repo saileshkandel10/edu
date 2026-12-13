@@ -20,7 +20,7 @@
             </select>
             <button type="submit" class="btn rounded-xl bg-navy px-4 py-2.5 text-white">Filter</button>
             @if ($newCount > 0)
-                <span class="chip bg-accent/20 text-navy">{{ $newCount }} new</span>
+                <span class="chip bg-accent/20 text-heading">{{ $newCount }} new</span>
             @endif
         </form>
 
@@ -47,7 +47,7 @@
                             <td class="px-3 py-3"><span class="chip bg-canvas text-muted">{{ ucfirst($enquiry->type) }}</span></td>
                             <td class="px-3 py-3">{{ $enquiry->created_at->diffForHumans() }}</td>
                             <td class="px-3 py-3">
-                                <span class="chip {{ $enquiry->status === 'new' ? 'bg-accent/20 text-navy' : 'bg-canvas text-muted' }}">{{ ucfirst($enquiry->status) }}</span>
+                                <span class="chip {{ $enquiry->status === 'new' ? 'bg-accent/20 text-heading' : 'bg-canvas text-muted' }}">{{ ucfirst($enquiry->status) }}</span>
                             </td>
                             <td class="px-3 py-3">
                                 <div class="flex justify-end gap-2">

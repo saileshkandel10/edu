@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="640" viewBox="0 0 880 640" role="img" aria-label="Live online classroom">
-<rect width="880" height="640" fill="#14213D"/>
-<circle cx="790" cy="60" r="160" fill="#2563EB" opacity="0.35"/>
+<rect width="880" height="640" fill="#4437B8"/>
+<circle cx="790" cy="60" r="160" fill="#5A4BDA" opacity="0.35"/>
 <rect x="70" y="70" width="740" height="430" rx="26" fill="#FFFFFF"/>
-<rect x="70" y="70" width="740" height="60" rx="26" fill="#0E1830"/>
+<rect x="70" y="70" width="740" height="60" rx="26" fill="#4437B8"/>
 <circle cx="112" cy="100" r="9" fill="#EF4444"/>
 <text x="140" y="109" font-family="Arial" font-size="23" font-weight="700" fill="#FFFFFF">LIVE · BBA 8th Semester · Derivative Finance</text>
-<rect x="110" y="165" width="430" height="295" rx="18" fill="#DCE9FF"/>
+<rect x="110" y="165" width="430" height="295" rx="18" fill="#D2CCFF"/>
 <circle cx="325" cy="275" r="55" fill="#F2C49B"/>
-<path d="M268 268 C275 218 375 218 382 268 C360 240 290 240 268 268Z" fill="#14213D"/>
-<path d="M225 460 C240 380 410 380 425 460Z" fill="#2563EB"/>
-<g font-family="Arial" font-size="20" fill="#14213D">
-<rect x="575" y="170" width="195" height="52" rx="12" fill="#EFF4FF"/><text x="595" y="203">✋ Raise hand</text>
-<rect x="575" y="238" width="195" height="52" rx="12" fill="#EFF4FF"/><text x="595" y="271">💬 Ask question</text>
-<rect x="575" y="306" width="195" height="52" rx="12" fill="#EFF4FF"/><text x="595" y="339">📝 Class notes</text>
+<path d="M268 268 C275 218 375 218 382 268 C360 240 290 240 268 268Z" fill="#4437B8"/>
+<path d="M225 460 C240 380 410 380 425 460Z" fill="#5A4BDA"/>
+<g font-family="Arial" font-size="20" fill="#4437B8">
+<rect x="575" y="170" width="195" height="52" rx="12" fill="#F8F9FC"/><text x="595" y="203">✋ Raise hand</text>
+<rect x="575" y="238" width="195" height="52" rx="12" fill="#F8F9FC"/><text x="595" y="271">💬 Ask question</text>
+<rect x="575" y="306" width="195" height="52" rx="12" fill="#F8F9FC"/><text x="595" y="339">📝 Class notes</text>
 </g>
-<rect x="575" y="390" width="195" height="58" rx="14" fill="#F59E0B"/>
-<text x="672" y="427" text-anchor="middle" font-family="Arial" font-size="23" font-weight="700" fill="#14213D">Join Class</text>
+<rect x="575" y="390" width="195" height="58" rx="14" fill="#FF6D0A"/>
+<text x="672" y="427" text-anchor="middle" font-family="Arial" font-size="23" font-weight="700" fill="#4437B8">Join Class</text>
 <text x="440" y="575" text-anchor="middle" font-family="Arial" font-size="22" fill="#FFFFFF" opacity="0.8">Joining links are shared with enrolled students only</text>
 </svg>

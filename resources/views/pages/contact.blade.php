@@ -9,21 +9,21 @@
         <div class="space-y-4 lg:col-span-2">
             <div class="card p-5">
                 <p class="caption font-semibold uppercase tracking-wide text-muted">Phone</p>
-                <p class="mt-1 font-semibold text-navy">{{ $settings['contact_phone'] }}</p>
+                <p class="mt-1 font-semibold text-heading">{{ $settings['contact_phone'] }}</p>
             </div>
             <div class="card p-5">
                 <p class="caption font-semibold uppercase tracking-wide text-muted">WhatsApp</p>
-                <p class="mt-1 font-semibold text-navy">
+                <p class="mt-1 font-semibold text-heading">
                     <a class="text-primary hover:underline" href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I want to enquire about a course.') }}" target="_blank" rel="noopener">Chat with us on WhatsApp</a>
                 </p>
             </div>
             <div class="card p-5">
                 <p class="caption font-semibold uppercase tracking-wide text-muted">Email</p>
-                <p class="mt-1 font-semibold text-navy">{{ $settings['contact_email'] }}</p>
+                <p class="mt-1 font-semibold text-heading">{{ $settings['contact_email'] }}</p>
             </div>
             <div class="card p-5">
                 <p class="caption font-semibold uppercase tracking-wide text-muted">Location</p>
-                <p class="mt-1 font-semibold text-navy">{{ $settings['contact_location'] }}</p>
+                <p class="mt-1 font-semibold text-heading">{{ $settings['contact_location'] }}</p>
             </div>
         </div>
         <form class="card h-fit p-6 lg:col-span-3" method="POST" action="{{ route('enquiries.store') }}">

@@ -66,7 +66,7 @@
             </div>
             <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-4 xl:col-span-7">
                 <button type="submit" class="btn rounded-xl bg-primary px-5 py-3 text-white hover:bg-primary-dark">Apply Filters</button>
-                <a href="{{ route('courses.index') }}" class="btn rounded-xl border border-line bg-white px-5 py-3 text-navy">Clear</a>
+                <a href="{{ route('courses.index') }}" class="btn rounded-xl border border-line bg-white px-5 py-3 text-heading">Clear</a>
                 <p class="caption ml-auto text-muted">{{ $courses->total() }} course(s) found</p>
             </div>
         </form>

@@ -15,7 +15,7 @@
                             <label class="flex items-center gap-2 pt-7 text-sm font-semibold">
                                 <input type="checkbox" name="{{ $key }}" value="1"
                                        @checked(old($key, $values[$key] ?? '1') === '1' || old($key) === '1')
-                                       class="h-4 w-4 accent-[#2563eb]">
+                                       class="h-4 w-4 accent-[#5A4BDA]">
                                 {{ $label }}
                             </label>
                         @elseif ($type === 'textarea')
@@ -49,7 +49,7 @@
                     details above are filled in.</p>
                 <p class="mt-2 flex flex-wrap gap-2">
                     @foreach ($gatewayStatus as $label => $configured)
-                        <span class="chip {{ $configured ? 'bg-success/10 text-success' : 'bg-accent/15 text-navy' }}">
+                        <span class="chip {{ $configured ? 'bg-success/10 text-success' : 'bg-accent/15 text-heading' }}">
                             {{ $label }}: {{ $configured ? 'configured' : 'not configured' }}
                         </span>
                     @endforeach

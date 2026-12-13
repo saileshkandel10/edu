@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="620" viewBox="0 0 760 620" role="img" aria-label="Teacher photo placeholder">
-<rect width="760" height="620" fill="#EFF4FF"/>
-<circle cx="650" cy="80" r="150" fill="#2563EB" opacity="0.14"/>
+<rect width="760" height="620" fill="#F8F9FC"/>
+<circle cx="650" cy="80" r="150" fill="#5A4BDA" opacity="0.14"/>
 <circle cx="380" cy="250" r="105" fill="#F2C49B"/>
-<path d="M272 242 C285 150 475 150 488 242 C455 195 305 195 272 242Z" fill="#14213D"/>
-<path d="M190 620 C215 445 545 445 570 620 Z" fill="#2563EB"/>
-<rect x="340" y="500" width="80" height="12" rx="6" fill="#F59E0B"/>
+<path d="M272 242 C285 150 475 150 488 242 C455 195 305 195 272 242Z" fill="#4437B8"/>
+<path d="M190 620 C215 445 545 445 570 620 Z" fill="#5A4BDA"/>
+<rect x="340" y="500" width="80" height="12" rx="6" fill="#FF6D0A"/>
 <text x="380" y="585" text-anchor="middle" font-family="Arial" font-size="24" font-weight="700" fill="#FFFFFF">Teacher Photo Placeholder</text>
 </svg>

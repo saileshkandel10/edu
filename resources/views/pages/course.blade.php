@@ -32,9 +32,9 @@
     <div class="wrap grid items-center gap-10 py-12 lg:grid-cols-2">
         <div>
             <p class="flex flex-wrap gap-1.5">
-                @if ($course->program_label)<span class="chip bg-primary/10 text-primary">{{ $course->program_label }}</span>@endif
-                @if ($course->semester)<span class="chip bg-primary/10 text-primary">{{ $course->semester->name }}</span>@endif
-                <span class="chip bg-accent/15 text-navy">{{ $course->type_label }}</span>
+                @if ($course->program_label)<span class="chip bg-primary-light/60 text-primary-dark">{{ $course->program_label }}</span>@endif
+                @if ($course->semester)<span class="chip bg-primary-light/60 text-primary-dark">{{ $course->semester->name }}</span>@endif
+                <span class="chip bg-accent/15 text-heading">{{ $course->type_label }}</span>
                 @if ($course->subject)<span class="chip bg-canvas text-muted">{{ $course->subject->name }}</span>@endif
                 @if ($course->academicLevel)<span class="chip bg-canvas text-muted">{{ $course->academicLevel->name }}</span>@endif
             </p>
@@ -45,7 +45,7 @@
             <p class="lead mt-4 text-muted">{{ $course->description }}</p>
             <dl class="mt-6 grid gap-3 text-[15px] sm:grid-cols-2">
                 <div class="card p-4"><dt class="caption font-semibold uppercase tracking-wide text-muted">Teacher</dt>
-                    <dd class="mt-1 font-semibold text-navy">
+                    <dd class="mt-1 font-semibold text-heading">
                         @forelse ($course->teachers as $teacher)
                             <a href="{{ route('teachers.show', $teacher->slug) }}" class="hover:text-primary">{{ $teacher->name }}</a>@if (! $loop->last), @endif
                         @empty
@@ -53,16 +53,16 @@
                         @endforelse
                     </dd></div>
                 <div class="card p-4"><dt class="caption font-semibold uppercase tracking-wide text-muted">Price</dt>
-                    <dd class="mt-1 font-semibold text-navy">
+                    <dd class="mt-1 font-semibold text-heading">
                         {{ $course->price_label }}
                         @if ($course->discount_price && $course->price && (float) $course->discount_price < (float) $course->price)
                             <span class="caption font-medium text-muted line-through">NPR {{ number_format((float) $course->price) }}</span>
                         @endif
                     </dd></div>
                 <div class="card p-4"><dt class="caption font-semibold uppercase tracking-wide text-muted">Lessons</dt>
-                    <dd class="mt-1 font-semibold text-navy">{{ $course->lessons_count ? $course->lessons_count.' lessons' : 'Lessons: to be announced' }}</dd></div>
+                    <dd class="mt-1 font-semibold text-heading">{{ $course->lessons_count ? $course->lessons_count.' lessons' : 'Lessons: to be announced' }}</dd></div>
                 <div class="card p-4"><dt class="caption font-semibold uppercase tracking-wide text-muted">Duration</dt>
-                    <dd class="mt-1 font-semibold text-navy">{{ $course->duration_text ?: 'Duration: to be announced' }}</dd></div>
+                    <dd class="mt-1 font-semibold text-heading">{{ $course->duration_text ?: 'Duration: to be announced' }}</dd></div>
             </dl>
             <div class="mt-7 flex flex-wrap items-center gap-3">
                 <x-enrol-button :course="$course" />
@@ -70,7 +70,7 @@
                         @click="$dispatch('open-enquiry', { title: @js('Enquire: '.$course->title), type: 'course', courseId: {{ $course->id }}, subject: @js('Course enquiry: '.$course->title) })">Enquire About This Course</button>
                 <a href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I want to enquire about the course: '.$course->title) }}"
                    target="_blank" rel="noopener"
-                   class="btn rounded-xl border border-line bg-white px-5 py-3 text-navy hover:border-primary hover:text-primary">Enquire on WhatsApp</a>
+                   class="btn rounded-xl border border-line bg-white px-5 py-3 text-heading hover:border-primary hover:text-primary">Enquire on WhatsApp</a>
                 <x-buttons :href="route('courses.index')" variant="outline">All Courses</x-buttons>
             </div>
         </div>
@@ -93,7 +93,7 @@
                             @if ($chapter->lessons->isNotEmpty())
                                 <ul class="mt-4 space-y-2.5">
                                     @foreach ($chapter->lessons as $lesson)
-                                        <li class="flex flex-wrap items-center gap-2 text-[15px] font-medium text-navy">
+                                        <li class="flex flex-wrap items-center gap-2 text-[15px] font-medium text-heading">
                                             <span class="text-success" aria-hidden="true">{{ $lesson->is_free_preview ? '▶️' : '🔒' }}</span>
                                             @if ($lesson->is_free_preview)
                                                 <a href="{{ route('learn.show', [$course, $lesson]) }}" class="text-primary underline">{{ $lesson->title }}</a>
@@ -118,7 +118,7 @@
                 <p class="mt-3 text-muted">The chapter-wise syllabus for this course will be published soon. Send an enquiry for details.</p>
                 <ul class="mt-5 space-y-3">
                     @foreach (['Chapter-wise structured lessons', 'Live doubt-clearing sessions (where applicable)', 'Recorded lessons for revision', 'Study material and old question solutions'] as $point)
-                        <li class="card flex items-center gap-3 px-5 py-4 text-[15px] font-medium text-navy">
+                        <li class="card flex items-center gap-3 px-5 py-4 text-[15px] font-medium text-heading">
                             <span class="text-success" aria-hidden="true">✓</span> {{ $point }}
                         </li>
                     @endforeach
@@ -133,9 +133,9 @@
                             <div class="min-w-0 flex-1">
                                 <h3 class="h-card">{{ $liveClass->title }}</h3>
                                 <p class="caption mt-1 text-muted">{{ $liveClass->topic ?: 'Topic to be announced' }} · {{ $liveClass->teacher?->name ?? 'Teacher to be announced' }}</p>
-                                <p class="caption mt-1 font-semibold text-accent">{{ $liveClass->schedule_label }}</p>
+                                <p class="caption mt-1 font-semibold text-primary">{{ $liveClass->schedule_label }}</p>
                             </div>
-                            <button type="button" class="btn shrink-0 rounded-lg border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary"
+                            <button type="button" class="btn shrink-0 rounded-lg border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary"
                                     @click="$dispatch('open-enquiry', { title: @js('Notify Me: '.$liveClass->title), type: 'notify', liveClassId: {{ $liveClass->id }}, subject: @js('Notify me: '.$liveClass->title) })">Notify Me</button>
                         </article>
                     @endforeach
@@ -146,11 +146,11 @@
         <aside class="card h-fit p-6">
             <h2 class="h-card">Need guidance?</h2>
             <p class="mt-2 text-[15px] text-muted">Not sure if this course is right for your program and semester? Message us and we will help you choose.</p>
-            <button type="button" class="btn mt-5 w-full rounded-xl bg-accent px-5 py-3 text-navy"
+            <button type="button" class="btn mt-5 w-full rounded-xl bg-accent px-5 py-3 text-heading"
                     @click="$dispatch('open-enquiry', { title: 'Course Guidance', type: 'course', courseId: {{ $course->id }}, subject: @js('Course guidance: '.$course->title) })">Ask for Guidance</button>
             <a href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I need guidance about the course: '.$course->title) }}"
                target="_blank" rel="noopener"
-               class="btn mt-3 block w-full rounded-xl border border-line bg-white px-5 py-3 text-center text-navy hover:border-primary hover:text-primary">Ask on WhatsApp</a>
+               class="btn mt-3 block w-full rounded-xl border border-line bg-white px-5 py-3 text-center text-heading hover:border-primary hover:text-primary">Ask on WhatsApp</a>
         </aside>
     </div>
     @if ($related->isNotEmpty())

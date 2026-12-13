@@ -9,10 +9,10 @@
             @forelse ($orders as $order)
                 <a href="{{ route('orders.show', $order) }}" class="card card-hover flex flex-wrap items-center gap-3 p-4">
                     <div class="min-w-0 flex-1">
-                        <p class="font-semibold text-navy">{{ $order->course?->title }}</p>
+                        <p class="font-semibold text-heading">{{ $order->course?->title }}</p>
                         <p class="caption text-muted">{{ $order->order_number }} · {{ $order->created_at->timezone('Asia/Kathmandu')->format('d M Y, h:i A') }} · {{ $order->method_label }}</p>
                     </div>
-                    <span class="font-semibold text-navy">{{ $order->total_label }}</span>
+                    <span class="font-semibold text-heading">{{ $order->total_label }}</span>
                     <span class="chip {{ $order->status_badge_classes }}">{{ $order->status_label }}</span>
                 </a>
             @empty

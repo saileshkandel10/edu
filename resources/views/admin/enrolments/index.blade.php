@@ -24,12 +24,12 @@
         </select>
         <div class="flex gap-2">
             <button type="submit" class="btn flex-1 rounded-xl bg-primary px-4 py-2.5 text-white hover:bg-primary-dark">Filter</button>
-            <a href="{{ route('admin.enrolments.index') }}" class="btn rounded-xl border border-line px-4 py-2.5 text-navy">Reset</a>
+            <a href="{{ route('admin.enrolments.index') }}" class="btn rounded-xl border border-line px-4 py-2.5 text-heading">Reset</a>
         </div>
     </form>
 
     @if ($pendingCount > 0)
-        <p class="mb-4 rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm font-semibold text-navy">
+        <p class="mb-4 rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm font-semibold text-heading">
             {{ $pendingCount }} enrolment request(s) waiting for review.
         </p>
     @endif
@@ -47,7 +47,7 @@
             @forelse ($enrolments as $enrolment)
                 <tr class="border-b border-line last:border-0 hover:bg-canvas">
                     <td class="px-4 py-3">
-                        <a href="{{ route('admin.enrolments.show', $enrolment) }}" class="font-semibold text-navy hover:text-primary">{{ $enrolment->user?->name }}</a>
+                        <a href="{{ route('admin.enrolments.show', $enrolment) }}" class="font-semibold text-heading hover:text-primary">{{ $enrolment->user?->name }}</a>
                         <span class="caption block text-muted">{{ $enrolment->user?->program?->name }}{{ $enrolment->user?->semester_number ? ' · '.\App\Models\Semester::ordinalName($enrolment->user->semester_number) : '' }} · {{ $enrolment->user?->phone }}</span>
                     </td>
                     <td class="px-4 py-3">{{ $enrolment->course?->title }}</td>

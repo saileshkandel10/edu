@@ -44,7 +44,7 @@
                     <span class="block text-sm font-semibold">{{ $enrolment->user?->name }} — {{ $enrolment->course?->title }}</span>
                     <span class="caption text-muted">{{ $enrolment->user?->program?->name }}{{ $enrolment->user?->semester_number ? ' · '.\App\Models\Semester::ordinalName($enrolment->user->semester_number) : '' }} · {{ $enrolment->requested_at?->diffForHumans() }}</span>
                 </span>
-                <span class="chip bg-accent/20 text-navy">Pending</span>
+                <span class="chip bg-accent/20 text-heading">Pending</span>
             </a>
         @empty
             <p class="text-sm text-muted">No pending enrolment requests.</p>
@@ -63,7 +63,7 @@
                         <span class="block text-sm font-semibold">{{ $enquiry->name }}</span>
                         <span class="caption text-muted">{{ $enquiry->subject ?: ucfirst($enquiry->type) }} · {{ $enquiry->created_at->diffForHumans() }}</span>
                     </span>
-                    <span class="chip {{ $enquiry->status === 'new' ? 'bg-accent/20 text-navy' : 'bg-canvas text-muted' }}">{{ ucfirst($enquiry->status) }}</span>
+                    <span class="chip {{ $enquiry->status === 'new' ? 'bg-accent/20 text-heading' : 'bg-canvas text-muted' }}">{{ ucfirst($enquiry->status) }}</span>
                 </a>
             @empty
                 <p class="text-sm text-muted">No enquiries yet.</p>
@@ -81,7 +81,7 @@
                         <span class="block text-sm font-semibold">{{ $class->title }}</span>
                         <span class="caption text-muted">{{ $class->topic ?: 'Topic to be announced' }}</span>
                     </span>
-                    <span class="chip {{ $class->starts_at ? 'bg-primary/10 text-primary' : 'bg-accent/20 text-navy' }}">{{ $class->schedule_label }}</span>
+                    <span class="chip {{ $class->starts_at ? 'bg-primary/10 text-primary' : 'bg-accent/20 text-heading' }}">{{ $class->schedule_label }}</span>
                 </div>
             @empty
                 <p class="text-sm text-muted">No live classes scheduled yet.</p>

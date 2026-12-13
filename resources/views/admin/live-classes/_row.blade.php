@@ -1,6 +1,6 @@
 <div class="flex flex-wrap items-start gap-3 border-b border-line/70 pb-3 last:border-0 last:pb-0">
     <div class="min-w-0 flex-1">
-        <p class="font-semibold text-navy">{{ $class->title }}
+        <p class="font-semibold text-heading">{{ $class->title }}
             <span class="chip ml-1 {{ $class->state === 'live' ? 'bg-red-50 text-red-700' : 'bg-canvas text-muted' }}">{{ $class->state_label }}</span>
         </p>
         <p class="caption text-muted">

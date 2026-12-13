@@ -7,25 +7,25 @@
             <div>
                 <h1 class="h-section">Namaste, {{ $user->name }}</h1>
                 <p class="mt-2 flex flex-wrap items-center gap-2 text-[15px] text-muted">
-                    @if ($user->study_label)<span class="chip bg-primary/10 text-primary">{{ $user->study_label }}</span>@endif
+                    @if ($user->study_label)<span class="chip bg-primary-light/60 text-primary-dark">{{ $user->study_label }}</span>@endif
                     @if ($user->hasVerifiedEmail())
                         <span class="chip bg-success/10 text-success">✓ Email verified</span>
                     @else
-                        <a href="{{ route('verification.notice') }}" class="chip bg-accent/15 text-navy">Email not verified</a>
+                        <a href="{{ route('verification.notice') }}" class="chip bg-accent/15 text-heading">Email not verified</a>
                     @endif
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <a href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I am '.$user->name.' ('.($user->study_label ?? 'student').'). I need help with my enrolment.') }}"
                    target="_blank" rel="noopener" class="btn rounded-xl bg-success px-4 py-2.5 text-white hover:brightness-95">WhatsApp the Academy</a>
-                <a href="{{ route('profile.edit') }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">Edit Profile</a>
+                <a href="{{ route('profile.edit') }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-heading hover:border-primary hover:text-primary">Edit Profile</a>
             </div>
         </div>
 
         {{-- In-app notices: enrolment decisions --}}
         @foreach ($notices as $notice)
             <div class="mt-5 rounded-2xl border px-5 py-4 {{ $notice->status === 'approved' ? 'border-success/30 bg-success/10' : 'border-accent/50 bg-accent/10' }}" role="status">
-                <p class="text-[15px] font-semibold text-navy">
+                <p class="text-[15px] font-semibold text-heading">
                     {{ $notice->status === 'approved' ? '🎉 Enrolment approved' : 'Enrolment update' }}:
                     {{ $notice->course?->title }}
                 </p>
@@ -40,7 +40,7 @@
         {{-- Batch 7 in-app reminders: classes within 24 hours --}}
         @foreach ($classReminders ?? [] as $reminder)
             <div class="mt-5 rounded-2xl border border-primary/30 bg-primary/5 px-5 py-4" role="status">
-                <p class="text-[15px] font-semibold text-navy">
+                <p class="text-[15px] font-semibold text-heading">
                     {{ $reminder->isLiveNow() ? '🔴 Live now' : '⏰ Live class reminder' }}: {{ $reminder->title }}
                 </p>
                 <p class="caption mt-1 text-muted">{{ $reminder->when_label }}
@@ -58,7 +58,7 @@
                                 <div class="card p-4">
                                     <div class="flex flex-wrap items-center gap-3">
                                         <div class="min-w-0 flex-1">
-                                            <p class="font-semibold text-navy">{{ $row['enrolment']->course?->title }}</p>
+                                            <p class="font-semibold text-heading">{{ $row['enrolment']->course?->title }}</p>
                                             <p class="caption text-muted">{{ $row['progress']['completed'] }}/{{ $row['progress']['total'] }} lessons · {{ $row['progress']['percent'] }}% complete</p>
                                         </div>
                                         @if ($row['progress']['continue'])
@@ -83,7 +83,7 @@
                         @forelse ($enrolments as $enrolment)
                             <div class="card flex flex-wrap items-center gap-3 p-4">
                                 <div class="min-w-0 flex-1">
-                                    <a href="{{ route('courses.show', $enrolment->course?->slug) }}" class="font-semibold text-navy hover:text-primary">{{ $enrolment->course?->title }}</a>
+                                    <a href="{{ route('courses.show', $enrolment->course?->slug) }}" class="font-semibold text-heading hover:text-primary">{{ $enrolment->course?->title }}</a>
                                     <p class="caption text-muted">Requested {{ $enrolment->requested_at?->timezone('Asia/Kathmandu')->format('d M Y') ?? $enrolment->created_at->format('d M Y') }}
                                         @if ($enrolment->note) · {{ $enrolment->note }} @endif</p>
                                 </div>
@@ -145,7 +145,7 @@
                     <h2 class="h-card">Need Help?</h2>
                     <p class="mt-2 text-[15px] text-muted">Priced courses can be paid online (eSewa/Khalti/manual receipt).
                         For courses with fees to be announced, the academy confirms payment on WhatsApp.</p>
-                    <a href="{{ route('orders.index') }}" class="btn mt-3 block rounded-xl border border-line px-5 py-3 text-center text-navy hover:border-primary hover:text-primary">Payment History</a>
+                    <a href="{{ route('orders.index') }}" class="btn mt-3 block rounded-xl border border-line px-5 py-3 text-center text-heading hover:border-primary hover:text-primary">Payment History</a>
                     <a href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I need guidance about courses for '.($user->study_label ?? 'my program').'.') }}"
                        target="_blank" rel="noopener" class="btn mt-4 block rounded-xl bg-success px-5 py-3 text-center text-white hover:brightness-95">Chat on WhatsApp</a>
                 </section>

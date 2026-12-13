@@ -16,7 +16,7 @@
                     <input id="l-pass" name="password" type="password" class="input" required autocomplete="current-password" placeholder="••••••••">
                     @error('password')<p class="caption mt-1 font-medium text-red-700">{{ $message }}</p>@enderror</div>
                 <div class="flex items-center justify-between">
-                    <label class="flex items-center gap-2 text-[15px] text-navy">
+                    <label class="flex items-center gap-2 text-[15px] text-heading">
                         <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-line text-primary">
                         Remember me
                     </label>

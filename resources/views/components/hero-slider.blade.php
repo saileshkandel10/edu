@@ -8,7 +8,7 @@
             'text' => 'BBA, BBM, BIM, BBS, MBA and MBS classes for Tribhuvan, Purbanchal and Pokhara University students.',
             'cta' => 'Explore Programs',
             'url' => route('courses.index'),
-            'panel' => 'from-navy via-[#1b2f57] to-primary',
+            'panel' => 'from-primary-dark via-primary to-secondary',
             'icon' => '🎓',
             'image' => null,
         ],
@@ -18,7 +18,7 @@
             'text' => $featured?->subtitle ?: 'Our most-watched lecture series, with 15K+ views on YouTube.',
             'cta' => 'View Course',
             'url' => $featured ? route('courses.show', $featured->slug) : route('courses.index'),
-            'panel' => 'from-primary via-[#1d4ed8] to-navy',
+            'panel' => 'from-secondary via-primary to-primary-dark',
             'icon' => '📈',
             'image' => filled($featured?->thumbnail) ? \App\Support\Media::url($featured->thumbnail) : null,
         ],
@@ -28,7 +28,7 @@
             'text' => 'Scheduled live sessions with recordings, study material and “Old is Gold” question solutions.',
             'cta' => 'See Live Classes',
             'url' => url('/#featured-upcoming'),
-            'panel' => 'from-[#7c2d12] via-[#b45309] to-accent',
+            'panel' => 'from-primary-dark via-primary to-accent',
             'icon' => '🔴',
             'image' => null,
         ],
@@ -38,7 +38,7 @@
             'text' => 'Author of “Fundamentals of Financial Derivatives & Risk Management” (2025). Your Success is My Mission.',
             'cta' => 'Meet Our Teacher',
             'url' => $teacher ? route('teachers.show', $teacher->slug) : route('teachers.index'),
-            'panel' => 'from-navy via-primary to-[#0ea5e9]',
+            'panel' => 'from-primary-dark via-secondary to-primary',
             'icon' => '📚',
             'image' => filled($teacher?->photo) ? \App\Support\Media::url($teacher->photo) : null,
         ],
@@ -74,18 +74,18 @@
                 <div class="absolute -bottom-14 -left-8 h-40 w-40 rounded-full bg-accent/25" aria-hidden="true"></div>
                 <span class="absolute right-6 top-6 text-[44px] leading-none" aria-hidden="true">{{ $slide['icon'] }}</span>
                 <div class="relative flex h-full flex-col justify-end p-6 sm:p-8">
-                    <span class="chip w-fit bg-accent text-navy">{{ $slide['eyebrow'] }}</span>
+                    <span class="chip w-fit bg-accent text-heading">{{ $slide['eyebrow'] }}</span>
                     <h2 class="mt-3 max-w-[24ch] !text-white">{{ $slide['title'] }}</h2>
                     <p class="mt-2 max-w-[46ch] text-[15px] font-medium text-white/85">{{ $slide['text'] }}</p>
-                    <a href="{{ $slide['url'] }}" class="btn mt-5 inline-flex w-fit items-center gap-2 rounded-xl bg-white px-5 py-3 text-navy transition hover:bg-canvas"
+                    <a href="{{ $slide['url'] }}" class="btn mt-5 inline-flex w-fit items-center gap-2 rounded-xl bg-white px-5 py-3 text-heading transition hover:bg-canvas"
                        :tabindex="i === {{ $k }} ? 0 : -1">{{ $slide['cta'] }} <span aria-hidden="true">→</span></a>
                 </div>
             </article>
         @endforeach
         <button type="button" @click="prev(); start()" aria-label="Previous slide"
-                class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy shadow transition hover:bg-white">‹</button>
+                class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-heading shadow transition hover:bg-white">‹</button>
         <button type="button" @click="next(); start()" aria-label="Next slide"
-                class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy shadow transition hover:bg-white">›</button>
+                class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-heading shadow transition hover:bg-white">›</button>
     </div>
     <div class="mt-4 flex items-center justify-center gap-2" role="tablist" aria-label="Choose slide">
         @foreach ($slides as $k => $slide)

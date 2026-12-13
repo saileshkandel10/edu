@@ -9,7 +9,7 @@
             @if ($user->hasVerifiedEmail())
                 <span class="chip bg-success/10 text-success">✓ Email verified</span>
             @else
-                <a href="{{ route('verification.notice') }}" class="chip bg-accent/15 text-navy">Email not verified</a>
+                <a href="{{ route('verification.notice') }}" class="chip bg-accent/15 text-heading">Email not verified</a>
             @endif
         </p>
 
