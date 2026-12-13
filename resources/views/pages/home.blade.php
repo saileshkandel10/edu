@@ -4,19 +4,35 @@
 
 {{-- ============ HERO ============ --}}
 <section class="overflow-hidden border-b border-line bg-white">
-    <div class="wrap grid items-center gap-12 py-14 lg:grid-cols-2 lg:py-20">
+    <div class="wrap grid items-center gap-12 py-12 lg:grid-cols-2 lg:py-16">
         <div>
             <span class="chip bg-primary/10 text-primary">Welcome to Aarem Online Educational Academy</span>
             <h1 class="h-hero mt-5">Quality Online Tuition for <span class="text-primary">Bachelor &amp; Master</span> Students</h1>
-            <p class="mt-3 font-heading text-[clamp(22px,1.4rem+1vw,30px)] font-bold text-navy">Learn Smart. <span class="text-accent">Achieve More.</span></p>
+            <p class="h-sub mt-3 text-navy">Learn Smart. <span class="text-accent">Achieve More.</span></p>
             <p class="lead mt-4 text-muted">
                 BBA, BBM, BIM, BBS, MBA and MBS online tuition with lecturer Ram Khadka — live classes
                 till board exam, recorded lectures, study material and old question solutions.
             </p>
             <div class="mt-7 flex flex-wrap gap-3">
                 <x-buttons :href="route('courses.index')">Explore Courses</x-buttons>
-                <x-buttons :href="route('teachers.index')" variant="outline">Meet Our Teachers</x-buttons>
+                <a href="{{ \App\Support\Site::whatsappUrl('Hello Aarem, I want to know about Bachelor/Master online tuition.') }}"
+                   target="_blank" rel="noopener"
+                   class="btn inline-flex items-center justify-center gap-2 rounded-xl bg-success px-5 py-3 text-white transition hover:brightness-95">
+                    <span aria-hidden="true">💬</span> WhatsApp Us
+                </a>
             </div>
+            <p class="caption mt-7 font-semibold uppercase tracking-wide text-muted">Choose your program</p>
+            <ul class="mt-2.5 flex flex-wrap gap-2" aria-label="Programs">
+                @forelse ($programs as $program)
+                    <li><a href="{{ route('programs.show', $program->slug) }}"
+                           class="btn inline-flex items-center rounded-full border border-line bg-white px-4 py-2 text-navy transition hover:border-primary hover:bg-primary hover:text-white">{{ $program->name }}</a></li>
+                @empty
+                    @foreach (['bba' => 'BBA', 'bbm' => 'BBM', 'bim' => 'BIM', 'bbs' => 'BBS', 'mba' => 'MBA', 'mbs' => 'MBS'] as $slug => $label)
+                        <li><a href="{{ route('programs.show', $slug) }}"
+                               class="btn inline-flex items-center rounded-full border border-line bg-white px-4 py-2 text-navy transition hover:border-primary hover:bg-primary hover:text-white">{{ $label }}</a></li>
+                    @endforeach
+                @endforelse
+            </ul>
             <ul class="mt-8 grid gap-3 text-[15px] font-medium text-navy sm:grid-cols-3">
                 <li class="flex items-center gap-2"><span class="text-success" aria-hidden="true">✓</span> Expert Teaching</li>
                 <li class="flex items-center gap-2"><span class="text-success" aria-hidden="true">✓</span> Flexible Learning</li>
@@ -24,40 +40,14 @@
             </ul>
             <p class="caption mt-5 text-muted" lang="ne">स्नातक र स्नातकोत्तर तहका विद्यार्थीका लागि गुणस्तरीय अनलाइन शिक्षा।</p>
         </div>
-        <div class="relative mx-auto w-full max-w-[560px]">
-            <img src="{{ asset('images/hero-teacher.svg') }}"
-                 alt="Teacher teaching an online class on a laptop (illustration placeholder)"
-                 width="880" height="760" class="w-full rounded-3xl border border-line shadow-xl">
-            <div class="card absolute -left-2 top-6 flex items-center gap-2 px-3.5 py-2.5 sm:-left-6">
-                <span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-70"></span>
-                <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500"></span></span>
-                <span class="text-[14px] font-semibold text-navy">Live Class</span>
-                <span class="caption text-muted">BBA 8th · Derivative Finance</span>
-            </div>
-            <div class="card absolute -right-2 top-24 px-3.5 py-2.5 sm:-right-4">
-                <p class="text-[14px] font-semibold text-navy">📉 Derivative Finance</p>
-                <p class="caption text-muted">BBA 8th Semester</p>
-            </div>
-            <div class="card absolute -left-2 bottom-16 px-3.5 py-2.5 sm:-left-6">
-                <p class="text-[14px] font-semibold text-navy">🧾 Accounting · 📊 Statistics</p>
-                <p class="caption text-muted">Finance &amp; Management</p>
-            </div>
-            <div class="card absolute -bottom-5 right-4 w-56 p-4">
-                <div class="flex items-center justify-between">
-                    <p class="text-[14px] font-semibold text-navy">Learning Progress</p>
-                    <span class="caption font-bold text-primary">Exam Prep</span>
-                </div>
-                <div class="mt-2.5 h-2 rounded-full bg-line"><div class="h-2 w-2/3 rounded-full bg-primary"></div></div>
-                <p class="caption mt-2 text-muted">Chapter progress preview</p>
-            </div>
-        </div>
+        <x-hero-slider :courses="$courses" :teacher="$teacher" />
     </div>
     {{-- Trust statistics (real published counts, accurately labelled) --}}
     <div class="border-t border-line bg-canvas">
         <div class="wrap grid grid-cols-2 gap-6 py-8 text-center lg:grid-cols-4">
             @foreach (['stats_facebook_followers' => 'Facebook Followers', 'stats_programs' => 'Programs Supported', 'stats_universities' => 'Universities Covered', 'stats_top_lecture_views' => 'Views on Top Lecture'] as $key => $stat)
                 <div>
-                    <p class="font-heading text-[28px] font-extrabold text-navy">{{ filled($settings[$key] ?? null) ? $settings[$key] : '—' }}</p>
+                    <p class="font-heading text-[32px] font-bold leading-tight text-navy">{{ filled($settings[$key] ?? null) ? $settings[$key] : '—' }}</p>
                     <p class="caption font-semibold uppercase tracking-wide text-muted">{{ $stat }}</p>
                 </div>
             @endforeach
@@ -216,7 +206,7 @@
                 <article class="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
                     <div class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary/10 text-primary">
                         <span class="caption font-bold uppercase">{{ $uc->program?->name ?? 'Live' }}</span>
-                        <span class="font-heading text-[20px] font-extrabold leading-none">{{ $uc->semester?->semester_number ?? '–' }}</span>
+                        <span class="font-heading text-[20px] font-bold leading-none">{{ $uc->semester?->semester_number ?? '–' }}</span>
                         <span class="caption font-semibold">{{ $uc->semester ? 'Semester' : '' }}</span>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -340,7 +330,7 @@
                 ['04', 'Start Learning', 'Join live classes, watch recordings and use study materials.'],
             ] as [$num, $title, $desc])
                 <li class="relative text-center lg:text-left">
-                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary font-heading text-[18px] font-extrabold text-white lg:mx-0">{{ $num }}</span>
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary font-heading text-[18px] font-bold text-white lg:mx-0">{{ $num }}</span>
                     <h3 class="h-card mt-4">{{ $title }}</h3>
                     <p class="mx-auto mt-2 text-[15px] text-muted lg:mx-0">{{ $desc }}</p>
                 </li>

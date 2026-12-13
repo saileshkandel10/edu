@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Curriculum')
 @section('content')
-<h1 class="font-heading text-2xl font-extrabold text-navy">Curriculum Manager</h1>
+<h1 class="font-heading text-2xl font-bold text-navy">Curriculum Manager</h1>
 <p class="caption mt-1 text-muted">Chapters, recorded lessons, ordering and student progress per course.</p>
 <div class="mt-6 grid gap-4 md:grid-cols-2">
     @foreach ($courses as $course)

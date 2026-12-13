@@ -17,7 +17,7 @@
                 @if ($discount > 0)
                     <div class="flex justify-between gap-4"><dt class="text-muted">Coupon {{ $coupon?->code }} ({{ $coupon?->label }})</dt><dd class="font-semibold text-success">− NPR {{ number_format($discount, 2) }}</dd></div>
                 @endif
-                <div class="flex justify-between gap-4 border-t border-line pt-2"><dt class="font-semibold text-navy">Total to pay</dt><dd class="font-heading text-xl font-extrabold text-navy">NPR {{ number_format($total, 2) }}</dd></div>
+                <div class="flex justify-between gap-4 border-t border-line pt-2"><dt class="font-semibold text-navy">Total to pay</dt><dd class="font-heading text-xl font-bold text-navy">NPR {{ number_format($total, 2) }}</dd></div>
             </dl>
 
             <form method="GET" action="{{ route('checkout.show', $course) }}" class="mt-5 flex gap-2">

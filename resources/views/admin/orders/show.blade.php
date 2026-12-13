@@ -16,7 +16,7 @@
                 <div><dt class="caption text-muted">Enrolment</dt><dd class="font-semibold">{{ $order->enrolment ? ucfirst($order->enrolment->status) : 'Not linked yet' }}</dd></div>
                 <div><dt class="caption text-muted">Course fee</dt><dd class="font-semibold">NPR {{ number_format((float) $order->amount, 2) }}</dd></div>
                 <div><dt class="caption text-muted">Discount {{ $order->coupon_code ? '('.$order->coupon_code.')' : '' }}</dt><dd class="font-semibold">NPR {{ number_format((float) $order->discount, 2) }}</dd></div>
-                <div><dt class="caption text-muted">Total</dt><dd class="font-heading text-lg font-extrabold">{{ $order->total_label }}</dd></div>
+                <div><dt class="caption text-muted">Total</dt><dd class="font-heading text-lg font-bold">{{ $order->total_label }}</dd></div>
                 <div><dt class="caption text-muted">Method</dt><dd class="font-semibold">{{ $order->method_label }}</dd></div>
                 <div><dt class="caption text-muted">Gateway reference</dt><dd class="font-semibold">{{ $order->gateway_ref ?: '—' }}</dd></div>
                 <div><dt class="caption text-muted">Paid at</dt><dd class="font-semibold">{{ $order->paid_at?->timezone('Asia/Kathmandu')->format('d M Y, h:i A') ?: '—' }}</dd></div>

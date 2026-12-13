@@ -7,13 +7,16 @@
     <title>@yield('code') — Aarem Online Educational Academy</title>
     {{-- Standalone inline styles on purpose: error pages must render
          even if the database/assets are the thing that failed. --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F8FAFC;color:#14213D;
+        body{margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:16px;background:#F8FAFC;color:#14213D;
              min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
         .card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 10px 30px rgba(20,33,61,.08);
               max-width:520px;width:100%;padding:40px 32px;text-align:center}
-        .code{font-size:56px;font-weight:800;color:#2563EB;line-height:1;margin:0}
-        h1{font-size:24px;margin:16px 0 8px}
+        .code{font-size:38px;font-weight:700;color:#2563EB;line-height:1;margin:0}
+        h1{font-size:18px;font-weight:600;margin:16px 0 8px}
         p{color:#64748B;line-height:1.7;margin:0 0 24px}
         a.btn{display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:600;
               padding:12px 24px;border-radius:12px}

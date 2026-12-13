@@ -3,11 +3,11 @@
 @section('heading', 'Namaste, '.$teacher->name)
 @section('content')
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card p-5"><p class="caption text-muted">My courses</p><p class="font-heading text-3xl font-extrabold">{{ $courses->count() }}</p></div>
-        <div class="card p-5"><p class="caption text-muted">Enrolled students</p><p class="font-heading text-3xl font-extrabold">{{ $totalStudents }}</p></div>
-        <div class="card p-5"><p class="caption text-muted">Pending enrolments</p><p class="font-heading text-3xl font-extrabold">{{ $pendingCount }}</p>
+        <div class="card p-5"><p class="caption text-muted">My courses</p><p class="font-heading text-3xl font-bold">{{ $courses->count() }}</p></div>
+        <div class="card p-5"><p class="caption text-muted">Enrolled students</p><p class="font-heading text-3xl font-bold">{{ $totalStudents }}</p></div>
+        <div class="card p-5"><p class="caption text-muted">Pending enrolments</p><p class="font-heading text-3xl font-bold">{{ $pendingCount }}</p>
             @if ($pendingCount > 0)<a href="{{ route('teacher.students.index') }}" class="caption font-semibold text-primary underline">Review now</a>@endif</div>
-        <div class="card p-5"><p class="caption text-muted">Avg. lesson completion</p><p class="font-heading text-3xl font-extrabold">{{ $avgPercent }}%</p></div>
+        <div class="card p-5"><p class="caption text-muted">Avg. lesson completion</p><p class="font-heading text-3xl font-bold">{{ $avgPercent }}%</p></div>
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">

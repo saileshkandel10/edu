@@ -2,7 +2,7 @@
 @section('title', 'Student progress — '.$course->title)
 @section('content')
 <p class="caption"><a href="{{ route('admin.curriculum.show', $course) }}" class="font-semibold text-primary underline">← {{ $course->title }} curriculum</a></p>
-<h1 class="mt-2 font-heading text-2xl font-extrabold text-navy">Student progress</h1>
+<h1 class="mt-2 font-heading text-2xl font-bold text-navy">Student progress</h1>
 <p class="caption mt-1 text-muted">{{ $total }} published lesson(s) in this course.</p>
 <div class="mt-6 overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
     <table class="w-full text-left text-[15px]">

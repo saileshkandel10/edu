@@ -8,14 +8,14 @@
     <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen items-center justify-center bg-navy px-4 py-10">
     <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
         <div class="mb-6 text-center">
             <img src="{{ asset('images/logo.svg') }}" alt="Aarem" class="mx-auto h-14 w-14">
-            <h1 class="mt-3 font-heading text-2xl font-extrabold">Aarem Admin</h1>
+            <h1 class="mt-3 font-heading text-2xl font-bold">Aarem Admin</h1>
             <p class="caption mt-1 text-muted">Learn Smart. Achieve More.</p>
         </div>
 

@@ -9,9 +9,9 @@
         </div>
     @else
         <div class="grid gap-4 sm:grid-cols-3">
-            <div class="card p-5"><p class="caption text-muted">Paid sales (your courses)</p><p class="font-heading text-2xl font-extrabold">NPR {{ number_format($gross, 2) }}</p></div>
-            <div class="card p-5"><p class="caption text-muted">Your revenue share</p><p class="font-heading text-2xl font-extrabold">{{ rtrim(rtrim(number_format($share, 2), '0'), '.') }}%</p></div>
-            <div class="card p-5"><p class="caption text-muted">Estimated earnings</p><p class="font-heading text-2xl font-extrabold text-primary">NPR {{ number_format($estimate, 2) }}</p></div>
+            <div class="card p-5"><p class="caption text-muted">Paid sales (your courses)</p><p class="font-heading text-2xl font-bold">NPR {{ number_format($gross, 2) }}</p></div>
+            <div class="card p-5"><p class="caption text-muted">Your revenue share</p><p class="font-heading text-2xl font-bold">{{ rtrim(rtrim(number_format($share, 2), '0'), '.') }}%</p></div>
+            <div class="card p-5"><p class="caption text-muted">Estimated earnings</p><p class="font-heading text-2xl font-bold text-primary">NPR {{ number_format($estimate, 2) }}</p></div>
         </div>
         <p class="caption mt-3 text-muted">Estimate only, based on paid orders (refunds excluded). Payouts are settled by the academy outside this system — this page is a record, not a payment.</p>
 

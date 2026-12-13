@@ -3,7 +3,7 @@
         <div>
             <div class="flex items-center gap-2.5">
                 <img loading="lazy" src="{{ asset('images/logo.svg') }}" alt="" width="40" height="40" class="h-10 w-10">
-                <span class="font-heading text-[20px] font-extrabold">Aarem <span class="text-accent">Online Educational Academy</span></span>
+                <span class="font-heading text-[20px] font-bold">Aarem <span class="text-accent">Online Educational Academy</span></span>
             </div>
             <p class="mt-4 text-[15px] leading-relaxed text-white/75">
                 Online tuition for Bachelor and Master level students in Nepal — BBA, BBM, BIM,

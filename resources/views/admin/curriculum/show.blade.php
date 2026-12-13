@@ -3,7 +3,7 @@
 @section('content')
 <p class="caption"><a href="{{ route('admin.curriculum.index') }}" class="font-semibold text-primary underline">← Curriculum</a></p>
 <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="font-heading text-2xl font-extrabold text-navy">{{ $course->title }}</h1>
+    <h1 class="font-heading text-2xl font-bold text-navy">{{ $course->title }}</h1>
     <div class="flex gap-2">
         <a href="{{ route('admin.chapters.create') }}" class="btn rounded-xl bg-primary px-4 py-2 text-white hover:brightness-95">+ Chapter</a>
         <a href="{{ route('admin.lessons.create') }}" class="btn rounded-xl border border-line bg-white px-4 py-2 text-navy hover:border-primary hover:text-primary">+ Lesson</a>

@@ -17,7 +17,7 @@
                 @if ((float) $order->discount > 0)
                     <div class="flex justify-between gap-4"><dt class="text-muted">Discount {{ $order->coupon_code ? '('.$order->coupon_code.')' : '' }}</dt><dd class="font-semibold text-success">− NPR {{ number_format((float) $order->discount, 2) }}</dd></div>
                 @endif
-                <div class="flex justify-between gap-4 border-t border-line pt-2"><dt class="font-semibold text-navy">Total</dt><dd class="font-heading text-xl font-extrabold text-navy">{{ $order->total_label }}</dd></div>
+                <div class="flex justify-between gap-4 border-t border-line pt-2"><dt class="font-semibold text-navy">Total</dt><dd class="font-heading text-xl font-bold text-navy">{{ $order->total_label }}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-muted">Payment method</dt><dd class="font-semibold text-navy">{{ $order->method_label }}</dd></div>
                 @if ($order->paid_at)
                     <div class="flex justify-between gap-4"><dt class="text-muted">Paid on</dt><dd class="font-semibold text-navy">{{ $order->paid_at->timezone('Asia/Kathmandu')->format('d M Y, h:i A') }}</dd></div>

@@ -6,7 +6,7 @@
         <div class="card p-8 print:border-0 print:shadow-none">
             <div class="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
                 <div>
-                    <p class="font-heading text-2xl font-extrabold text-navy">Aarem <span class="text-accent">Online Educational Academy</span></p>
+                    <p class="font-heading text-2xl font-bold text-navy">Aarem <span class="text-accent">Online Educational Academy</span></p>
                     <p class="caption text-muted">{{ \App\Models\Setting::get('contact_location', 'Kathmandu, Nepal') }} ·
                         {{ \App\Models\Setting::get('contact_phone', '') }}</p>
                 </div>
@@ -53,7 +53,7 @@
                     @endif
                     <tr>
                         <td class="py-3 font-heading font-bold text-navy">Total</td>
-                        <td class="py-3 text-right font-heading font-extrabold text-navy">{{ number_format((float) $order->total, 2) }}</td>
+                        <td class="py-3 text-right font-heading font-bold text-navy">{{ number_format((float) $order->total, 2) }}</td>
                     </tr>
                 </tbody>
             </table>
