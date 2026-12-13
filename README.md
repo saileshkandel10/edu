@@ -20,7 +20,7 @@ Online tuition for Bachelor and Master level students in Nepal
 Laravel 12 · PHP 8.3 · Blade · Tailwind CSS 4 · Alpine.js · Vite ·
 MySQL 8.
 
-## Status: Batch 6 complete (LMS recorded lessons) + Batch 5 payments + Batch 4 student accounts + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
+## Status: Batch 7 complete (live classes) + Batch 6 LMS + Batch 5 payments + Batch 4 student accounts + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
 
 Batch 0 real content was supplied from the academy's Facebook/YouTube
 channels and applied to branding, settings, teacher, courses, live
@@ -32,8 +32,8 @@ qualifications/experience, testimonials (none seeded). See
 `../arramedu/REAL-DATA-Aarem.md`. **The admin panel is a custom Blade
 admin** (owner decision, 2026-12-13) — not Filament. Student accounts
 and enrolment arrived in Batch 4, Nepal payments (eSewa/Khalti/manual)
-in Batch 5 (below); the LMS player (Batch 6) is a later batch and is
-intentionally not built yet.
+in Batch 5 (below), the LMS player in Batch 6 and live classes
+(timetable/join/attendance/recordings/reminders) in Batch 7 (below).
 
 ### Pivot: Bachelor/Master programs only (2026-12-13)
 Owner decision: remove the Class 1–12 / +2 school structure entirely.
@@ -254,6 +254,60 @@ Merchant accounts + go-live checklist:
   coupon CRUD + revenue cards. Full suite **56 tests, 536 assertions,
   all passing**. Next: **Batch 6** LMS recorded lessons.
 
+
+### Batch 7: live classes (2026-12-13)
+- **Student timetable** `/live-classes` (login required): classes for
+  approved enrolled courses plus program/semester-matched classes
+  with no course (access rule defined in `LiveClass::accessibleTo`;
+  a class with neither course nor program is admin-only). Grouped
+  Today / This Week / Later / Cancelled & Recordings, Nepal time
+  (NPT), live-now badge and countdown. Dashboard shows the next
+  class + 24-hour in-app reminders; My Courses shows the next class
+  per course.
+- **Joining:** the Join button opens **15 minutes before** start and
+  closes at class end (duration default 60 min). It POSTs to a
+  checked endpoint that re-verifies enrolment + window, records
+  attendance once (`class_attendance`), then redirects to the
+  meeting link. **The meeting link is never in any page source** —
+  not public, not for non-enrolled students, not even for enrolled
+  students before the window (tested). Zoom and Google Meet are
+  both supported via the meeting-link URL; platform is auto-detected
+  from the link host (admin can override). Which platform/timetable
+  the academy uses is still to be confirmed — no schedules invented;
+  the 8 seeded series remain "Schedule to be announced" with no links.
+- **Recordings:** admin adds `recording_url` + ticks "Recording
+  available"; enrolled students watch at
+  `/live-classes/{id}/recording` (same allowlisted player as lessons:
+  YouTube unlisted/Vimeo/Bunny/MP4). Non-enrolled never see it.
+- **Admin:** Live Classes form (duration, platform, NPT note,
+  join-window help, recording toggle, cancel reason), **Class
+  Timetable** (next 7 days grouped by day + TBA), attendance list
+  per class with **CSV export**, **Duplicate weekly** (creates the
+  next 4 or 8 weekly occurrences, same time/link — each editable/
+  cancellable; the pragmatic recurrence model), and **Cancel class**
+  with a reason shown to enrolled students.
+- **Reminders:** `php artisan classes:send-reminders` emails eligible
+  students once per class starting within 24h (`live_class_reminders`
+  prevents duplicates; meeting link is not in the email). Scheduled
+  hourly in `routes/console.php`. **Production needs a scheduler:**
+  run `php artisan schedule:run` every minute via cron (cPanel
+  later) — **Vercel has no scheduler**, so on Vercel reminders only
+  go out if the command is run manually, and only once real SMTP is
+  configured (otherwise it reports and marks nothing sent). In-app
+  dashboard reminders work regardless.
+- **Tests:** 10 new (`tests/Feature/LiveClassesTest.php`) — join
+  window before/during/after, guest/pending/non-enrolled blocked
+  with link absent from timetable/dashboard/my-courses/homepage/
+  course page, program/semester matching, recording toggle/access,
+  duplicate-weekly NPT dates, cancellation reason, reminder command
+  sends once + mail-config guard, dashboard reminder, admin
+  timetable/attendance/CSV. Full suite **77 tests, 717 assertions,
+  all passing**.
+- **Vercel fallback:** `database/vercel-seed.sql` regenerated
+  (attendance/reminder schema, zero attendance/reminder/user rows;
+  8 live classes kept, all schedule-TBA, zero meeting/recording
+  links — verified). Attendance/accounts reset on cold start until
+  Neon/external DB. Next: **Batch 8** teacher dashboard.
 
 ### Batch 6: LMS recorded lessons (2026-12-13)
 - **Lesson player** `/learn/{course-slug}/{lesson}`: responsive 16:9

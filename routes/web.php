@@ -34,6 +34,7 @@ use App\Http\Controllers\Student\CheckoutController as StudentCheckoutController
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use App\Http\Controllers\Student\OrderController as StudentOrderController;
 use App\Http\Controllers\Student\EnrolmentController as StudentEnrolmentController;
+use App\Http\Controllers\Student\LiveClassController as StudentLiveClassController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,7 +45,7 @@ use Illuminate\Support\Facades\Route;
 | All public content comes from the database, managed in the custom Blade
 | admin below (/admin/*). Structure (pivot 2026-12-13): Bachelor/Master
 | degree levels, programs (BBA/BBM/BIM/BBS/MBA/MBS) and semesters.
-| Student accounts + enrolment arrived in Batch 4; Nepal payments in Batch 5; LMS in Batches 6-7.
+| Student accounts + enrolment Batch 4; Nepal payments Batch 5; LMS Batch 6; live classes Batch 7.
 */
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -99,6 +100,11 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'student'])->group(function () {
     Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('dashboard');
+    // Batch 7 — live-class timetable, checked join redirect, recordings.
+    Route::get('/live-classes', [StudentLiveClassController::class, 'index'])->name('live-classes.index');
+    Route::post('/live-classes/{liveClass}/join', [StudentLiveClassController::class, 'join'])
+        ->middleware('throttle:30,1')->name('live-classes.join');
+    Route::get('/live-classes/{liveClass}/recording', [StudentLiveClassController::class, 'recording'])->name('live-classes.recording');
     Route::get('/my-courses', [StudentDashboardController::class, 'myCourses'])->name('my-courses');
     Route::get('/profile', [StudentProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [StudentProfileController::class, 'update'])->name('profile.update');
@@ -195,6 +201,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('courses', CourseController::class)->except('show');
         Route::resource('chapters', ChapterController::class)->except('show');
         Route::resource('lessons', LessonController::class)->except('show');
+        // Batch 7 — timetable/attendance/duplicate/cancel (before resource).
+        Route::get('/live-classes/timetable', [LiveClassController::class, 'timetable'])->name('live-classes.timetable');
+        Route::get('/live-classes/{liveClass}/attendance', [LiveClassController::class, 'attendance'])->name('live-classes.attendance');
+        Route::get('/live-classes/{liveClass}/attendance.csv', [LiveClassController::class, 'attendanceCsv'])->name('live-classes.attendance-csv');
+        Route::post('/live-classes/{liveClass}/duplicate-weekly', [LiveClassController::class, 'duplicateWeekly'])->name('live-classes.duplicate-weekly');
+        Route::post('/live-classes/{liveClass}/cancel', [LiveClassController::class, 'cancel'])->name('live-classes.cancel');
         Route::resource('live-classes', LiveClassController::class)->except('show');
         Route::resource('materials', StudyMaterialController::class)->except('show');
         Route::resource('articles', ArticleController::class)->except('show');

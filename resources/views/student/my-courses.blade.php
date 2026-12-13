@@ -46,6 +46,44 @@
                         @else
                             <p class="caption mt-4 text-muted">Recorded lessons for this course will appear here soon.</p>
                         @endif
+                        <h3 class="caption mt-4 font-semibold uppercase tracking-wide text-muted">Next Live Classes</h3>
+                        <div class="mt-2 space-y-3">
+                        @forelse ($liveClasses->get($course?->id, collect()) as $class)
+                            <x-live-class-row :class="$class" :show-course="false" />
+                        @empty
+                            <p class="text-[15px] text-muted">Schedule to be announced.</p>
+                        @endforelse
+                        </div>
+                        @if (isset($paidOrders[$course?->id]))
+                                    <span class="chip bg-success/10 text-success">✓ Paid</span>
+                                @endif
+                            </span>
+                        </div>
+                        <p class="caption mt-2 text-muted">
+                            {{ $course?->teachers->pluck('name')->join(', ') ?: 'Teacher to be announced' }}
+                            · {{ $course?->type_label }} · {{ $course?->price_label }}
+                        </p>
+                        @php $prog = $progressByCourse[$course?->id] ?? null; @endphp
+                        @if ($prog && $prog['total'] > 0)
+                            <div class="mt-4">
+                                <p class="caption font-semibold uppercase tracking-wide text-muted">
+                                    Recorded lessons · {{ $prog['completed'] }}/{{ $prog['total'] }} completed
+                                    @if ($prog['total_minutes']) · {{ intdiv($prog['total_minutes'], 60) }}h {{ $prog['total_minutes'] % 60 }}m total @endif
+                                    · {{ $prog['percent'] }}%
+                                </p>
+                                <div class="mt-2 h-2 overflow-hidden rounded-full bg-canvas" role="progressbar" aria-valuenow="{{ $prog['percent'] }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="h-full bg-success" style="width: {{ $prog['percent'] }}%"></div>
+                                </div>
+                                @if ($prog['continue'])
+                                    <a href="{{ route('learn.show', [$course, $prog['continue']]) }}"
+                                       class="btn mt-3 inline-block rounded-xl bg-primary px-4 py-2.5 text-white hover:brightness-95">
+                                        {{ $prog['completed'] > 0 ? '▶ Continue: '.$prog['continue']->title : '▶ Start lessons' }}
+                                    </a>
+                                @endif
+                            </div>
+                        @else
+                            <p class="caption mt-4 text-muted">Recorded lessons for this course will appear here soon.</p>
+                        @endif
                         <h3 class="caption mt-4 font-semibold uppercase tracking-wide text-muted">Live Classes</h3>
                         @forelse ($liveClasses->get($course?->id, collect()) as $class)
                             <p class="mt-1.5 flex flex-wrap items-center gap-2 text-[15px] text-navy">

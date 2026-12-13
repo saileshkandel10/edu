@@ -37,6 +37,17 @@
             </div>
         @endforeach
 
+        {{-- Batch 7 in-app reminders: classes within 24 hours --}}
+        @foreach ($classReminders ?? [] as $reminder)
+            <div class="mt-5 rounded-2xl border border-primary/30 bg-primary/5 px-5 py-4" role="status">
+                <p class="text-[15px] font-semibold text-navy">
+                    {{ $reminder->isLiveNow() ? '🔴 Live now' : '⏰ Live class reminder' }}: {{ $reminder->title }}
+                </p>
+                <p class="caption mt-1 text-muted">{{ $reminder->when_label }}
+                    · <a href="{{ route('live-classes.index') }}" class="font-semibold text-primary underline">Open timetable to join</a></p>
+            </div>
+        @endforeach
+
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
             <div class="space-y-8 lg:col-span-2">
                 @if (! empty($continueLearning) && $continueLearning->isNotEmpty())
@@ -115,18 +126,18 @@
             </div>
 
             <aside>
-                <section class="card p-5">
-                    <h2 class="h-card">Upcoming Live Classes</h2>
-                    <p class="caption mt-1 text-muted">For your approved courses. Join links are shared by the academy before class.</p>
+                <section>
+                    <div class="flex items-center justify-between">
+                        <h2 class="h-sub">Live Classes</h2>
+                        <a href="{{ route('live-classes.index') }}" class="caption font-semibold text-primary underline">Full timetable</a>
+                    </div>
                     <div class="mt-4 space-y-3">
                         @forelse ($liveClasses as $class)
-                            <div class="border-b border-line pb-3 last:border-0 last:pb-0">
-                                <p class="text-[15px] font-semibold text-navy">{{ $class->title }}</p>
-                                <p class="caption text-muted">{{ $class->course?->title }} · {{ $class->teacher?->name ?? 'Teacher TBA' }}</p>
-                                <span class="chip mt-1.5 {{ $class->starts_at ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-navy' }}">{{ $class->schedule_label }}</span>
-                            </div>
+                            <x-live-class-row :class="$class" />
                         @empty
-                            <p class="text-[15px] text-muted">No live classes scheduled for your courses yet — schedule to be announced.</p>
+                            <div class="card p-5">
+                                <p class="text-[15px] text-muted">No live classes scheduled for your courses yet — schedule to be announced.</p>
+                            </div>
                         @endforelse
                     </div>
                 </section>

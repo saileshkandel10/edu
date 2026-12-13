@@ -1,17 +1,19 @@
 -- Aarem Online Educational Academy — temporary Vercel seed dump
 -- Generated from the local seeded SQLite database (real Aarem content:
--- Bachelor/Master programs, courses, teacher, settings).
+-- Bachelor/Master programs, courses, teacher, settings, 8 live-class
+-- series with schedule to be announced and NO meeting links).
 -- Schema for ALL tables; data rows excluded for: users (admin is created
 -- at runtime from ADMIN_* env vars; students register themselves),
 -- sessions, cache, cache_locks, jobs, job_batches, failed_jobs,
 -- password_reset_tokens, enquiries, enrolments, orders, coupons,
--- lesson_progress. No lessons seeded (academy adds real video URLs).
--- Payment settings rows are placeholders (manual bank/wallet details
--- blank until the academy adds them; gateway secrets are env-only).
+-- lesson_progress, class_attendance, live_class_reminders.
+-- No lessons seeded (academy adds real video URLs). Payment settings
+-- rows are placeholders (manual bank/wallet details blank until the
+-- academy adds them; gateway secrets are env-only).
 -- TEMPORARY fallback only: loaded into /tmp on Vercel cold start when no
 -- external database is configured. Student accounts/enrolments/orders/
--- lesson progress created on Vercel reset on cold start until
--- Neon/external DB is connected. Replace with Neon/external DB.
+-- lesson progress/attendance created on Vercel reset on cold start
+-- until Neon/external DB is connected. Replace with Neon/external DB.
 
 BEGIN TRANSACTION;
 CREATE TABLE "academic_levels" ("id" integer primary key autoincrement not null, "name" varchar not null, "slug" varchar not null, "range_label" varchar, "description" text, "image" varchar, "icon" varchar, "sort_order" integer not null default '0', "status" varchar not null default 'published', "created_at" datetime, "updated_at" datetime);
@@ -31,6 +33,7 @@ Lecturer: Mr. Ram Khadka. For online tuition and admission, WhatsApp 9843543297,
 CREATE TABLE "cache" ("key" varchar not null, "value" text not null, "expiration" integer not null, primary key ("key"));
 CREATE TABLE "cache_locks" ("key" varchar not null, "owner" varchar not null, "expiration" integer not null, primary key ("key"));
 CREATE TABLE "chapters" ("id" integer primary key autoincrement not null, "course_id" integer not null, "title" varchar not null, "slug" varchar, "description" text, "sort_order" integer not null default '0', "status" varchar not null default 'published', "created_at" datetime, "updated_at" datetime, foreign key("course_id") references "courses"("id") on delete cascade);
+CREATE TABLE "class_attendance" ("id" integer primary key autoincrement not null, "live_class_id" integer not null, "user_id" integer not null, "joined_at" datetime not null, "created_at" datetime, "updated_at" datetime, foreign key("live_class_id") references "live_classes"("id") on delete cascade, foreign key("user_id") references "users"("id") on delete cascade);
 CREATE TABLE "coupons" ("id" integer primary key autoincrement not null, "code" varchar not null, "type" varchar not null default 'percent', "value" numeric not null, "max_uses" integer, "used_count" integer not null default '0', "starts_at" datetime, "expires_at" datetime, "active" tinyint(1) not null default '1', "course_id" integer, "created_at" datetime, "updated_at" datetime, foreign key("course_id") references "courses"("id") on delete set null);
 CREATE TABLE "course_program" ("id" integer primary key autoincrement not null, "course_id" integer not null, "program_id" integer not null, "created_at" datetime, "updated_at" datetime, foreign key("course_id") references "courses"("id") on delete cascade, foreign key("program_id") references "programs"("id") on delete cascade);
 INSERT INTO "course_program" VALUES(1,1,5,'2026-12-13 12:19:05','2026-12-13 12:19:05');
@@ -80,15 +83,16 @@ CREATE TABLE "job_batches" ("id" varchar not null, "name" varchar not null, "tot
 CREATE TABLE "jobs" ("id" integer primary key autoincrement not null, "queue" varchar not null, "payload" text not null, "attempts" integer not null, "reserved_at" integer, "available_at" integer not null, "created_at" integer not null);
 CREATE TABLE "lesson_progress" ("id" integer primary key autoincrement not null, "user_id" integer not null, "lesson_id" integer not null, "completed_at" datetime, "last_position_seconds" integer, "last_opened_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade, foreign key("lesson_id") references "lessons"("id") on delete cascade);
 CREATE TABLE "lessons" ("id" integer primary key autoincrement not null, "chapter_id" integer not null, "title" varchar not null, "slug" varchar, "description" text, "video_url" varchar, "notes_path" varchar, "duration_minutes" integer, "is_free_preview" tinyint(1) not null default '0', "sort_order" integer not null default '0', "status" varchar not null default 'published', "created_at" datetime, "updated_at" datetime, foreign key("chapter_id") references "chapters"("id") on delete cascade);
-CREATE TABLE "live_classes" ("id" integer primary key autoincrement not null, "course_id" integer, "teacher_id" integer, "semester_id" integer, "subject_id" integer, "title" varchar not null, "topic" varchar, "starts_at" datetime, "duration_minutes" integer, "meeting_link" varchar, "recording_url" varchar, "featured" tinyint(1) not null default ('0'), "status" varchar not null default ('scheduled'), "sort_order" integer not null default ('0'), "created_at" datetime, "updated_at" datetime, "program_id" integer, foreign key("subject_id") references subjects("id") on delete set null on update no action, foreign key("semester_id") references semesters("id") on delete set null on update no action, foreign key("teacher_id") references teachers("id") on delete set null on update no action, foreign key("course_id") references courses("id") on delete set null on update no action, foreign key("program_id") references "programs"("id") on delete set null);
-INSERT INTO "live_classes" VALUES(1,1,1,20,16,'Derivative Finance — BBA 8th Semester','Value of an Option — binomial model numericals',NULL,NULL,NULL,NULL,1,'scheduled',1,'2026-12-13 12:08:18','2026-12-13 12:19:07',5);
-INSERT INTO "live_classes" VALUES(2,2,1,22,17,'Production & Operation Management — MBS 2nd Semester','Linear Programming Problem (LPP) — graphical method',NULL,NULL,NULL,NULL,1,'scheduled',2,'2026-12-13 12:08:18','2026-12-13 12:19:07',10);
-INSERT INTO "live_classes" VALUES(3,3,1,22,18,'Management Accounting — MBS 2nd Semester','Income measurement and reporting',NULL,NULL,NULL,NULL,1,'scheduled',3,'2026-12-13 12:08:18','2026-12-13 12:19:07',10);
-INSERT INTO "live_classes" VALUES(4,5,1,21,22,'MBS 1st Semester Online Tuition','Admissions open — semesters 1–4 support',NULL,NULL,NULL,NULL,1,'scheduled',4,'2026-12-13 12:08:18','2026-12-13 12:19:07',10);
-INSERT INTO "live_classes" VALUES(5,6,1,NULL,20,'BBA / BBM / BIM Online Tuition','Admissions open — enquire on WhatsApp',NULL,NULL,NULL,NULL,0,'scheduled',1,'2026-12-13 12:08:18','2026-12-13 12:19:07',NULL);
-INSERT INTO "live_classes" VALUES(6,7,1,NULL,21,'MBA Online Tuition','Admissions open — enquire on WhatsApp',NULL,NULL,NULL,NULL,0,'scheduled',2,'2026-12-13 12:08:18','2026-12-13 12:19:07',9);
-INSERT INTO "live_classes" VALUES(7,4,1,NULL,19,'Corporate Finance — BBS 4th Year','Topic to be announced',NULL,NULL,NULL,NULL,0,'scheduled',3,'2026-12-13 12:08:19','2026-12-13 12:19:07',8);
-INSERT INTO "live_classes" VALUES(8,1,1,20,16,'Derivative Finance Live Class — BBA 8th Semester','Chapter-wise live class — enquire on WhatsApp',NULL,NULL,NULL,NULL,0,'scheduled',4,'2026-12-13 12:08:19','2026-12-13 12:19:07',5);
+CREATE TABLE "live_class_reminders" ("id" integer primary key autoincrement not null, "live_class_id" integer not null, "user_id" integer not null, "sent_at" datetime not null, "created_at" datetime, "updated_at" datetime, foreign key("live_class_id") references "live_classes"("id") on delete cascade, foreign key("user_id") references "users"("id") on delete cascade);
+CREATE TABLE "live_classes" ("id" integer primary key autoincrement not null, "course_id" integer, "teacher_id" integer, "semester_id" integer, "subject_id" integer, "title" varchar not null, "topic" varchar, "starts_at" datetime, "duration_minutes" integer, "meeting_link" varchar, "recording_url" varchar, "featured" tinyint(1) not null default ('0'), "status" varchar not null default ('scheduled'), "sort_order" integer not null default ('0'), "created_at" datetime, "updated_at" datetime, "program_id" integer, "platform" varchar, "cancel_reason" text, "recording_available" tinyint(1) not null default '0', foreign key("subject_id") references subjects("id") on delete set null on update no action, foreign key("semester_id") references semesters("id") on delete set null on update no action, foreign key("teacher_id") references teachers("id") on delete set null on update no action, foreign key("course_id") references courses("id") on delete set null on update no action, foreign key("program_id") references "programs"("id") on delete set null);
+INSERT INTO "live_classes" VALUES(1,1,1,20,16,'Derivative Finance — BBA 8th Semester','Value of an Option — binomial model numericals',NULL,60,NULL,NULL,1,'scheduled',1,'2026-12-13 12:08:18','2026-12-13 12:19:07',5,NULL,NULL,0);
+INSERT INTO "live_classes" VALUES(2,2,1,22,17,'Production & Operation Management — MBS 2nd Semester','Linear Programming Problem (LPP) — graphical method',NULL,60,NULL,NULL,1,'scheduled',2,'2026-12-13 12:08:18','2026-12-13 12:19:07',10,NULL,NULL,0);
+INSERT INTO "live_classes" VALUES(3,3,1,22,18,'Management Accounting — MBS 2nd Semester','Income measurement and reporting',NULL,60,NULL,NULL,1,'scheduled',3,'2026-12-13 12:08:18','2026-12-13 12:19:07',10,NULL,NULL,0);
+INSERT INTO "live_classes" VALUES(4,5,1,21,22,'MBS 1st Semester Online Tuition','Admissions open — semesters 1–4 support',NULL,60,NULL,NULL,1,'scheduled',4,'2026-12-13 12:08:18','2026-12-13 12:19:07',10,NULL,NULL,0);
+INSERT INTO "live_classes" VALUES(5,6,1,NULL,20,'BBA / BBM / BIM Online Tuition','Admissions open — enquire on WhatsApp',NULL,60,NULL,NULL,0,'scheduled',1,'2026-12-13 12:08:18','2026-12-13 12:19:07',NULL,NULL,NULL,0);
+INSERT INTO "live_classes" VALUES(6,7,1,NULL,21,'MBA Online Tuition','Admissions open — enquire on WhatsApp',NULL,60,NULL,NULL,0,'scheduled',2,'2026-12-13 12:08:18','2026-12-13 12:19:07',9,NULL,NULL,0);
+INSERT INTO "live_classes" VALUES(7,4,1,NULL,19,'Corporate Finance — BBS 4th Year','Topic to be announced',NULL,60,NULL,NULL,0,'scheduled',3,'2026-12-13 12:08:19','2026-12-13 12:19:07',8,NULL,NULL,0);
+INSERT INTO "live_classes" VALUES(8,1,1,20,16,'Derivative Finance Live Class — BBA 8th Semester','Chapter-wise live class — enquire on WhatsApp',NULL,60,NULL,NULL,0,'scheduled',4,'2026-12-13 12:08:19','2026-12-13 12:19:07',5,NULL,NULL,0);
 CREATE TABLE "migrations" ("id" integer primary key autoincrement not null, "migration" varchar not null, "batch" integer not null);
 INSERT INTO "migrations" VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO "migrations" VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -102,6 +106,7 @@ INSERT INTO "migrations" VALUES(9,'2026_12_13_000006_pivot_to_bachelor_master_pr
 INSERT INTO "migrations" VALUES(10,'2026_12_13_000007_student_accounts_and_enrolments',3);
 INSERT INTO "migrations" VALUES(11,'2026_12_13_000008_create_orders_and_coupons_tables',4);
 INSERT INTO "migrations" VALUES(12,'2026_12_13_000009_create_lesson_progress_table',5);
+INSERT INTO "migrations" VALUES(13,'2026_12_13_000010_live_classes_batch7',6);
 CREATE TABLE "orders" ("id" integer primary key autoincrement not null, "order_number" varchar not null, "user_id" integer not null, "enrolment_id" integer, "course_id" integer not null, "coupon_id" integer, "coupon_code" varchar, "amount" numeric not null, "discount" numeric not null default '0', "total" numeric not null, "currency" varchar not null default 'NPR', "status" varchar not null default 'pending', "payment_method" varchar, "gateway_ref" varchar, "receipt_path" varchar, "note" text, "meta" text, "paid_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade, foreign key("enrolment_id") references "enrolments"("id") on delete set null, foreign key("course_id") references "courses"("id") on delete cascade, foreign key("coupon_id") references "coupons"("id") on delete set null);
 CREATE TABLE "password_reset_tokens" ("email" varchar not null, "token" varchar not null, "created_at" datetime, primary key ("email"));
 CREATE TABLE "program_subject" ("id" integer primary key autoincrement not null, "program_id" integer not null, "subject_id" integer not null, "created_at" datetime, "updated_at" datetime, foreign key("program_id") references "programs"("id") on delete cascade, foreign key("subject_id") references "subjects"("id") on delete cascade);
@@ -265,5 +270,7 @@ CREATE INDEX "orders_status_index" on "orders" ("status");
 CREATE INDEX "orders_payment_method_index" on "orders" ("payment_method");
 CREATE INDEX "orders_gateway_ref_index" on "orders" ("gateway_ref");
 CREATE UNIQUE INDEX "lesson_progress_user_id_lesson_id_unique" on "lesson_progress" ("user_id", "lesson_id");
+CREATE UNIQUE INDEX "class_attendance_live_class_id_user_id_unique" on "class_attendance" ("live_class_id", "user_id");
+CREATE UNIQUE INDEX "live_class_reminders_live_class_id_user_id_unique" on "live_class_reminders" ("live_class_id", "user_id");
 DELETE FROM "sqlite_sequence";
 COMMIT;

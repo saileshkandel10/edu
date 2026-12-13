@@ -38,13 +38,27 @@ class DashboardController extends Controller
             ->orderBy('sort_order')->orderBy('id')
             ->take(6)->get();
 
-        // Upcoming live classes for approved courses. Meeting links are
-        // never selected here — joining arrives in Batch 7.
-        $liveClasses = LiveClass::upcoming()
-            ->whereIn('course_id', $approvedCourseIds)
-            ->select(['id', 'course_id', 'teacher_id', 'title', 'topic', 'starts_at', 'duration_minutes', 'status', 'sort_order'])
-            ->with(['course:id,title,slug', 'teacher:id,name'])
-            ->upcomingOrder()->take(6)->get();
+        // Batch 7 — live classes the student may join (approved courses
+        // + program/semester classes). Meeting links are never selected;
+        // joining goes through the checked redirect endpoint.
+        $liveClasses = LiveClass::accessibleTo($user)
+            ->where('status', 'scheduled')
+            ->where(fn ($q) => $q->whereNull('starts_at')
+                ->orWhere('starts_at', '>=', now()->subDay()))
+            ->select(['id', 'course_id', 'teacher_id', 'program_id', 'semester_id', 'title', 'topic',
+                'starts_at', 'duration_minutes', 'platform', 'status', 'recording_available', 'sort_order'])
+            ->selectRaw('(recording_url IS NOT NULL) as has_recording')
+            ->with(['course:id,title,slug', 'teacher:id,name', 'program:id,name', 'semester:id,name,semester_number'])
+            ->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->orderBy('sort_order')
+            ->get()
+            ->filter(fn (LiveClass $c) => ! $c->starts_at || $c->ends_at->gte(now()))
+            ->take(6)->values();
+
+        // Next dated class + in-app reminders for the next 24 hours.
+        $nextLiveClass = $liveClasses->first(fn (LiveClass $c) => $c->starts_at);
+        $classReminders = $liveClasses->filter(fn (LiveClass $c) => $c->starts_at
+            && $c->starts_at->between(now()->subMinutes(LiveClass::JOIN_EARLY_MINUTES), now()->addDay()))
+            ->values();
 
         // Paid orders by course (Paid badge + invoice links, Batch 5).
         $paidOrders = Order::where('user_id', $user->id)->where('status', 'paid')
@@ -57,7 +71,7 @@ class DashboardController extends Controller
             ->filter(fn ($row) => $row['progress']['total'] > 0 && $row['progress']['percent'] < 100)
             ->values();
 
-        return view('student.dashboard', compact('user', 'enrolments', 'notices', 'recommended', 'liveClasses', 'paidOrders', 'continueLearning'));
+        return view('student.dashboard', compact('user', 'enrolments', 'notices', 'recommended', 'liveClasses', 'nextLiveClass', 'classReminders', 'paidOrders', 'continueLearning'));
     }
 
     public function myCourses(Request $request): View
@@ -68,12 +82,20 @@ class DashboardController extends Controller
             ->with(['course' => fn ($q) => $q->with(['teachers:id,name', 'programs:id,name,academic_level_id', 'semester:id,name,semester_number'])])
             ->get();
 
-        $liveClasses = LiveClass::upcoming()
-            ->whereIn('course_id', $enrolments->pluck('course_id'))
-            ->select(['id', 'course_id', 'teacher_id', 'title', 'topic', 'starts_at', 'duration_minutes', 'status', 'sort_order'])
-            ->with(['course:id,title,slug', 'teacher:id,name'])
-            ->upcomingOrder()->get()
-            ->groupBy('course_id');
+        // Batch 7 — next class (or TBA) per course, join state included.
+        $liveClasses = LiveClass::whereIn('course_id', $enrolments->pluck('course_id'))
+            ->where('status', 'scheduled')
+            ->where(fn ($q) => $q->whereNull('starts_at')
+                ->orWhere('starts_at', '>=', now()->subDay()))
+            ->select(['id', 'course_id', 'teacher_id', 'program_id', 'semester_id', 'title', 'topic',
+                'starts_at', 'duration_minutes', 'platform', 'status', 'recording_available', 'sort_order'])
+            ->selectRaw('(recording_url IS NOT NULL) as has_recording')
+            ->with(['course:id,title,slug', 'teacher:id,name', 'program:id,name', 'semester:id,name,semester_number'])
+            ->orderByRaw('starts_at IS NULL')->orderBy('starts_at')->orderBy('sort_order')
+            ->get()
+            ->filter(fn (LiveClass $c) => ! $c->starts_at || $c->ends_at->gte(now()) || $c->recording_available)
+            ->groupBy('course_id')
+            ->map(fn ($group) => $group->take(3));
 
         $paidOrders = Order::where('user_id', $user->id)->where('status', 'paid')
             ->latest('paid_at')->get()->unique('course_id')->keyBy('course_id');

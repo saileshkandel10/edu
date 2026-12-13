@@ -20,6 +20,7 @@
         ['Lessons', 'admin.lessons.index', '▶️'],
         ['Curriculum', 'admin.curriculum.index', '🧭'],
         ['Live Classes', 'admin.live-classes.index', '🔴'],
+        ['Class Timetable', 'admin.live-classes.timetable', '🗓️'],
         ['Teachers', 'admin.teachers.index', '🧑‍🏫'],
         ['Degree Levels', 'admin.levels.index', '🎓'],
         ['Programs', 'admin.programs.index', '🧭'],
