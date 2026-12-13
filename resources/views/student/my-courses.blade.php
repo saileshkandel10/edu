@@ -1,0 +1,45 @@
+@extends('layouts.app')
+@section('title', 'My Courses — Aarem')
+@section('content')
+<section class="section !py-10">
+    <div class="wrap">
+        <h1 class="h-section">My Courses</h1>
+        <p class="lead mt-2 text-muted">Your approved enrolments. Recorded lessons open in a later batch — live class schedules are below.</p>
+        <div class="mt-8 grid gap-6 md:grid-cols-2">
+            @forelse ($enrolments as $enrolment)
+                @php $course = $enrolment->course; @endphp
+                <article class="card overflow-hidden">
+                    <img src="{{ \App\Support\Media::url($course?->thumbnail, 'images/hero-teacher.svg') }}" alt="{{ $course?->title }} thumbnail"
+                         width="640" height="360" loading="lazy" class="aspect-[16/9] w-full object-cover">
+                    <div class="p-5">
+                        <div class="flex items-start justify-between gap-3">
+                            <h2 class="h-card"><a href="{{ route('courses.show', $course?->slug) }}" class="hover:text-primary">{{ $course?->title }}</a></h2>
+                            <span class="chip {{ $enrolment->status_badge_classes }}">{{ $enrolment->status_label }}</span>
+                        </div>
+                        <p class="caption mt-2 text-muted">
+                            {{ $course?->teachers->pluck('name')->join(', ') ?: 'Teacher to be announced' }}
+                            · {{ $course?->type_label }} · {{ $course?->price_label }}
+                        </p>
+                        <h3 class="caption mt-4 font-semibold uppercase tracking-wide text-muted">Live Classes</h3>
+                        @forelse ($liveClasses->get($course?->id, collect()) as $class)
+                            <p class="mt-1.5 flex flex-wrap items-center gap-2 text-[15px] text-navy">
+                                {{ $class->title }}
+                                <span class="chip {{ $class->starts_at ? 'bg-primary/10 text-primary' : 'bg-accent/15 text-navy' }}">{{ $class->schedule_label }}</span>
+                            </p>
+                        @empty
+                            <p class="mt-1.5 text-[15px] text-muted">Schedule to be announced.</p>
+                        @endforelse
+                        <a href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I am enrolled in '.$course?->title.'. Please share the class details.') }}"
+                           target="_blank" rel="noopener" class="btn mt-4 inline-block rounded-xl border border-line px-4 py-2.5 text-navy hover:border-primary hover:text-primary">Ask on WhatsApp</a>
+                    </div>
+                </article>
+            @empty
+                <div class="card p-8 text-center md:col-span-2">
+                    <p class="text-[15px] text-muted">No approved courses yet. Request enrolment and the academy will confirm on WhatsApp.</p>
+                    <a href="{{ route('courses.index') }}" class="btn mt-4 inline-block rounded-xl bg-primary px-5 py-3 text-white hover:bg-primary-dark">Browse Courses</a>
+                </div>
+            @endforelse
+        </div>
+    </div>
+</section>
+@endsection

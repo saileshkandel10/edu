@@ -403,18 +403,6 @@ class PageController extends Controller
         ]);
     }
 
-    public function login(): View
-    {
-        return view('pages.login');
-    }
-
-    public function register(): View
-    {
-        return view('pages.register', [
-            'programs' => Program::published()->with('academicLevel:id,slug,name')
-                ->orderBy('sort_order')->get(),
-        ]);
-    }
 
     public function privacy(): View
     {

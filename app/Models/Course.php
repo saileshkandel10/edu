@@ -30,6 +30,7 @@ class Course extends Model
     public function chapters() { return $this->hasMany(Chapter::class)->orderBy('sort_order'); }
     public function liveClasses() { return $this->hasMany(LiveClass::class); }
     public function enquiries() { return $this->hasMany(Enquiry::class); }
+    public function enrolments() { return $this->hasMany(Enrolment::class); }
 
     /** Program names for chips, e.g. "BBA / BBM / BIM" (relation must be loaded). */
     public function getProgramLabelAttribute(): ?string

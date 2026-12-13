@@ -2,10 +2,13 @@
 -- Generated from the local seeded SQLite database (real Aarem content:
 -- Bachelor/Master programs, courses, teacher, settings).
 -- Schema for ALL tables; data rows excluded for: users (admin is created
--- at runtime from ADMIN_* env vars), sessions, cache, cache_locks, jobs,
--- job_batches, failed_jobs, password_reset_tokens, enquiries.
+-- at runtime from ADMIN_* env vars; students register themselves),
+-- sessions, cache, cache_locks, jobs, job_batches, failed_jobs,
+-- password_reset_tokens, enquiries, enrolments.
 -- TEMPORARY fallback only: loaded into /tmp on Vercel cold start when no
--- external database is configured. Replace with Neon/external DB.
+-- external database is configured. Student accounts/enrolments created
+-- on Vercel reset on cold start until Neon/external DB is connected.
+-- Replace with Neon/external DB.
 BEGIN TRANSACTION;
 CREATE TABLE "academic_levels" ("id" integer primary key autoincrement not null, "name" varchar not null, "slug" varchar not null, "range_label" varchar, "description" text, "image" varchar, "icon" varchar, "sort_order" integer not null default '0', "status" varchar not null default 'published', "created_at" datetime, "updated_at" datetime);
 INSERT INTO "academic_levels" VALUES(5,'Bachelor Level','bachelor','BBA · BBM · BIM · BBS','Online tuition, study material and exam preparation for Bachelor level students.','images/levels/bachelor.svg','🎓',1,'published','2026-12-13 12:19:02','2026-12-13 12:19:02');
@@ -59,6 +62,7 @@ INSERT INTO "courses" VALUES(6,5,NULL,20,'BBA / BBM / BIM Online Tuition','bba-b
 INSERT INTO "courses" VALUES(7,6,NULL,21,'MBA Online Tuition','mba-online-tuition','Master Level · Admissions Open','Online tuition support for MBA students: study material, online tuition class till board exam, course book support and old question solutions, with Finance, Accounting and Management guidance by Ram Khadka.','both',NULL,NULL,'images/courses/mba-tuition.svg',NULL,NULL,1,7,'published',NULL,'2026-12-13 12:08:18','2026-12-13 12:19:06');
 INSERT INTO "courses" VALUES(8,NULL,NULL,20,'Financial Management & Accounting','financial-management-and-accounting','Bachelor and Master Level','Finance and Accounting lectures for Bachelor and Master level students — Financial Management, Corporate Finance, Financial Accounting, Business Mathematics and Statistics — taught conceptually with numerical solutions.','both',NULL,NULL,'images/courses/finance-accounting.svg',NULL,NULL,1,8,'published',NULL,'2026-12-13 12:08:18','2026-12-13 12:19:06');
 CREATE TABLE "enquiries" ("id" integer primary key autoincrement not null, "course_id" integer, "name" varchar not null, "email" varchar, "phone" varchar, "subject" varchar, "type" varchar not null default ('general'), "message" text not null, "source" varchar, "status" varchar not null default ('new'), "read_at" datetime, "replied_at" datetime, "created_at" datetime, "updated_at" datetime, "live_class_id" integer, "program_label" varchar, "semester_label" varchar, foreign key("course_id") references courses("id") on delete set null on update no action, foreign key("live_class_id") references "live_classes"("id") on delete set null);
+CREATE TABLE "enrolments" ("id" integer primary key autoincrement not null, "user_id" integer not null, "course_id" integer not null, "status" varchar not null default 'pending', "requested_at" datetime, "reviewed_at" datetime, "reviewed_by" integer, "note" text, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade, foreign key("course_id") references "courses"("id") on delete cascade, foreign key("reviewed_by") references "users"("id") on delete set null);
 CREATE TABLE "failed_jobs" ("id" integer primary key autoincrement not null, "uuid" varchar not null, "connection" text not null, "queue" text not null, "payload" text not null, "exception" text not null, "failed_at" datetime not null default CURRENT_TIMESTAMP);
 CREATE TABLE "faqs" ("id" integer primary key autoincrement not null, "question" varchar not null, "answer" text not null, "category" varchar, "sort_order" integer not null default '0', "status" varchar not null default 'published', "created_at" datetime, "updated_at" datetime);
 INSERT INTO "faqs" VALUES(1,'Which programs does Aarem Online Educational Academy support?','We provide online tuition for Bachelor and Master level students — BBA, BBM, BIM, BBS, MBA and MBS (semesters 1–4) — including students of Tribhuvan University, Purbanchal University and Pokhara University.','General',1,'published','2026-12-13 12:08:19','2026-12-13 12:08:19');
@@ -89,6 +93,7 @@ INSERT INTO "migrations" VALUES(6,'2026_12_13_000003_create_course_tables',1);
 INSERT INTO "migrations" VALUES(7,'2026_12_13_000004_create_content_tables',1);
 INSERT INTO "migrations" VALUES(8,'2026_12_13_000005_add_live_class_to_enquiries_table',1);
 INSERT INTO "migrations" VALUES(9,'2026_12_13_000006_pivot_to_bachelor_master_programs',2);
+INSERT INTO "migrations" VALUES(10,'2026_12_13_000007_student_accounts_and_enrolments',3);
 CREATE TABLE "password_reset_tokens" ("email" varchar not null, "token" varchar not null, "created_at" datetime, primary key ("email"));
 CREATE TABLE "program_subject" ("id" integer primary key autoincrement not null, "program_id" integer not null, "subject_id" integer not null, "created_at" datetime, "updated_at" datetime, foreign key("program_id") references "programs"("id") on delete cascade, foreign key("subject_id") references "subjects"("id") on delete cascade);
 INSERT INTO "program_subject" VALUES(22,5,16,'2026-12-13 12:19:03','2026-12-13 12:19:03');
@@ -181,15 +186,13 @@ INSERT INTO "subjects" VALUES(28,'Statistics','statistics','📊',NULL,13,'publi
 CREATE TABLE "teachers" ("id" integer primary key autoincrement not null, "user_id" integer, "name" varchar not null, "slug" varchar not null, "photo" varchar, "qualification" varchar, "experience" varchar, "subjects_text" varchar, "levels_text" varchar, "philosophy" text, "bio" text, "email" varchar, "phone" varchar, "featured" tinyint(1) not null default '0', "sort_order" integer not null default '0', "status" varchar not null default 'published', "deleted_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete set null);
 INSERT INTO "teachers" VALUES(1,NULL,'Ram Khadka','ram-khadka','images/teacher-placeholder.svg',NULL,NULL,'Derivative Finance, Financial Management, Corporate Finance, Management Accounting, Production and Operation Management, Financial Accounting, Statistics','Bachelor & Master Level · BBA · BBM · BIM · BBS · MBA · MBS','Your Success is My Mission. Concept-based teaching, practical examples, numerical problem-solving and exam-oriented preparation.','Mr. Ram Khadka is the Finance & Account Lecturer at Aarem Online Educational Academy, teaching online tuition classes for Bachelor and Master level students of Tribhuvan University, Purbanchal University and Pokhara University. He is the author of "Fundamentals of Financial Derivatives & Risk Management" (2025) and publishes lecture series on Derivative Finance, Production and Operation Management, Management Accounting and Corporate Finance on the academy YouTube channel.',NULL,NULL,1,1,'published',NULL,'2026-12-13 12:08:16','2026-12-13 12:08:16');
 CREATE TABLE "testimonials" ("id" integer primary key autoincrement not null, "name" varchar not null, "program_label" varchar, "quote" text not null, "photo" varchar, "rating" integer, "featured" tinyint(1) not null default '0', "sort_order" integer not null default '0', "status" varchar not null default 'pending', "created_at" datetime, "updated_at" datetime);
-CREATE TABLE "users" ("id" integer primary key autoincrement not null, "name" varchar not null, "email" varchar not null, "email_verified_at" datetime, "password" varchar not null, "remember_token" varchar, "created_at" datetime, "updated_at" datetime, "role" varchar not null default 'student');
-CREATE UNIQUE INDEX "users_email_unique" on "users" ("email");
+CREATE TABLE "users" ("id" integer primary key autoincrement not null, "name" varchar not null, "email" varchar not null, "email_verified_at" datetime, "password" varchar not null, "remember_token" varchar, "created_at" datetime, "updated_at" datetime, "role" varchar not null default ('student'), "phone" varchar, "program_id" integer, "semester_number" integer, "university" varchar, foreign key("program_id") references "programs"("id") on delete set null);
 CREATE INDEX "sessions_user_id_index" on "sessions" ("user_id");
 CREATE INDEX "sessions_last_activity_index" on "sessions" ("last_activity");
 CREATE INDEX "cache_expiration_index" on "cache" ("expiration");
 CREATE INDEX "cache_locks_expiration_index" on "cache_locks" ("expiration");
 CREATE INDEX "jobs_queue_index" on "jobs" ("queue");
 CREATE UNIQUE INDEX "failed_jobs_uuid_unique" on "failed_jobs" ("uuid");
-CREATE INDEX "users_role_index" on "users" ("role");
 CREATE UNIQUE INDEX "academic_levels_slug_unique" on "academic_levels" ("slug");
 CREATE INDEX "academic_levels_status_index" on "academic_levels" ("status");
 CREATE UNIQUE INDEX "school_classes_slug_unique" on "semesters" ("slug");
@@ -233,10 +236,14 @@ CREATE INDEX "study_materials_category_index" on "study_materials" ("category");
 CREATE INDEX "study_materials_featured_index" on "study_materials" ("featured");
 CREATE UNIQUE INDEX "study_materials_slug_unique" on "study_materials" ("slug");
 CREATE INDEX "study_materials_status_index" on "study_materials" ("status");
+CREATE UNIQUE INDEX "users_email_unique" on "users" ("email");
+CREATE INDEX "users_role_index" on "users" ("role");
+CREATE INDEX "enrolments_user_id_course_id_index" on "enrolments" ("user_id", "course_id");
+CREATE INDEX "enrolments_course_id_status_index" on "enrolments" ("course_id", "status");
+CREATE INDEX "enrolments_status_index" on "enrolments" ("status");
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('migrations',9);
+INSERT INTO "sqlite_sequence" VALUES('migrations',10);
 INSERT INTO "sqlite_sequence" VALUES('enquiries',2);
-INSERT INTO "sqlite_sequence" VALUES('users',1);
 INSERT INTO "sqlite_sequence" VALUES('academic_levels',6);
 INSERT INTO "sqlite_sequence" VALUES('semesters',24);
 INSERT INTO "sqlite_sequence" VALUES('subjects',28);
@@ -252,4 +259,5 @@ INSERT INTO "sqlite_sequence" VALUES('course_program',15);
 INSERT INTO "sqlite_sequence" VALUES('courses',8);
 INSERT INTO "sqlite_sequence" VALUES('live_classes',8);
 INSERT INTO "sqlite_sequence" VALUES('study_materials',4);
+INSERT INTO "sqlite_sequence" VALUES('users',1);
 COMMIT;

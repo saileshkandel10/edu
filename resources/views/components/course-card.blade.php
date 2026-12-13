@@ -32,5 +32,8 @@
             <a href="{{ route('courses.show', $course->slug) }}"
                class="btn rounded-lg bg-primary px-3.5 py-2 text-white hover:bg-primary-dark">View Details</a>
         </div>
+        <div class="mt-3">
+            <x-enrol-button :course="$course" block />
+        </div>
     </div>
 </article>

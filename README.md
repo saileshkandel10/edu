@@ -20,7 +20,7 @@ Online tuition for Bachelor and Master level students in Nepal
 Laravel 12 · PHP 8.3 · Blade · Tailwind CSS 4 · Alpine.js · Vite ·
 MySQL 8.
 
-## Status: Batch 3 complete + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
+## Status: Batch 4 complete (student accounts + enrolment) + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
 
 Batch 0 real content was supplied from the academy's Facebook/YouTube
 channels and applied to branding, settings, teacher, courses, live
@@ -30,10 +30,10 @@ below). Still placeholder because the academy does not publish them:
 email, course fees, live-class timetable, teacher
 qualifications/experience, testimonials (none seeded). See
 `../arramedu/REAL-DATA-Aarem.md`. **The admin panel is a custom Blade
-admin** (owner decision, 2026-12-13) — not Filament. Student accounts,
-enrolment, payments and the LMS player are later batches and are
-intentionally not built yet; Login/Register remain honest UI-only pages
-("opens with student accounts").
+admin** (owner decision, 2026-12-13) — not Filament. Student accounts
+and enrolment arrived in Batch 4 (below); payments (Batch 5) and the
+LMS player (Batch 6) are later batches and are intentionally not
+built yet.
 
 ### Pivot: Bachelor/Master programs only (2026-12-13)
 Owner decision: remove the Class 1–12 / +2 school structure entirely.
@@ -72,8 +72,64 @@ MySQL and SQLite):
   Finance BBS, semester null = 4th year; MBS 1st Semester; BBA/BBM/BIM
   all semesters; MBA all semesters; Financial Management & Accounting
   all programs). Seeder is idempotent and cleans a pre-pivot database
-  to the same final state as a fresh one. Next: **Batch 4** student
-  accounts & enrolment (profile fields should be program/semester).
+  to the same final state as a fresh one. Batch 4 (below) built
+  student accounts & enrolment on this structure.
+
+### Batch 4: student accounts + enrolment (2026-12-13)
+- **Registration** `/register`: name, email (unique), phone/WhatsApp,
+  program (from DB), semester (Bachelor 1–8 / Master 1–4, validated
+  against the program's level), university (Tribhuvan / Purbanchal /
+  Pokhara / Other), password + confirmation. Honeypot + rate limit.
+  Auto-login → `/dashboard`.
+- **Login** `/login` (remember me, 5-attempt lockout messaging,
+  session regeneration). Admins signing in here go to `/admin`;
+  students hitting `/admin` still get 403. Admin login stays separate
+  at `/admin/login`.
+- **Password reset** `/forgot-password`, `/reset-password/{token}` via
+  Laravel's password broker. **Email verification** routes
+  (`/email/verify`, signed link, resend) are implemented but **not
+  enforced** — dashboard/enrolment work unverified until real SMTP is
+  configured. Both need production mail env vars:
+  `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
+  `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` (local default
+  `MAIL_MAILER=log` only writes to the log; nothing is faked as sent).
+- **Student area** (auth + student role): `/dashboard` (profile
+  summary, enrolment notices, my enrolments with status badges,
+  recommended courses for program/semester, upcoming live classes for
+  approved courses — **no meeting links**, Batch 7, WhatsApp contact),
+  `/my-courses` (approved enrolments + live-class schedule/TBA; lesson
+  access is Batch 6), `/profile` (edit details, change password with
+  current-password check).
+- **Enrolment**: `enrolments` table (pending/approved/rejected/
+  cancelled/completed, requested/reviewed timestamps, reviewer, note).
+  "Enrol Now" on course detail + catalogue cards → confirmation page
+  (guests go to login and return). **No online payment yet (Batch 5)**
+  — copy says the academy confirms fees/payment on WhatsApp.
+  Duplicates blocked for active statuses; students can cancel pending
+  requests and re-request after cancel/reject. No fake students or
+  enrolments are seeded.
+- **Admin**: Enrolments section (sidebar pending-count badge, search +
+  status/course/program filters, approve/reject with optional note,
+  student detail + WhatsApp link), Students list/detail (search,
+  profile, enrolments; passwords never shown), dashboard pending
+  enrolments widget. Students get an in-app dashboard notice on
+  approval/rejection; email notification is sent only when a real
+  mail transport is configured (never breaks with `MAIL_MAILER=log`).
+- **Header** shows guest Login/Get Started or the signed-in user's
+  name dropdown (Dashboard / My Courses / Profile / Logout; Admin
+  Panel for admins), desktop and mobile.
+- **Vercel fallback**: `database/vercel-seed.sql` regenerated with the
+  Batch 4 schema (enrolments table, new user columns; no user or
+  enrolment data). ⚠️ On the temporary Vercel SQLite fallback, student
+  accounts and enrolments **reset on cold start** until Neon/external
+  DB is connected.
+- Tests: 15 new (`StudentAccountsTest`) — registration
+  validation/success/honeypot, login/logout, admin redirect, student
+  403, enrolment request/duplicate/cancel, admin approve/reject,
+  cancel-others authorization, profile/password, reset flow,
+  verification-not-enforced, header/enrol buttons, meeting-link
+  hiding. Full suite **45 tests, 441 assertions, all passing**.
+  Next: **Batch 5** Nepal payments.
 
 ### Batch 3: what was added
 - **Every public page now reads from the database** — homepage (levels,

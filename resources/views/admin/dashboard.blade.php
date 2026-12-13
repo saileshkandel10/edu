@@ -2,7 +2,7 @@
 @section('title', 'Dashboard')
 @section('heading', 'Dashboard')
 @section('content')
-    <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-7">
+    <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-8">
         @foreach ($counts as $card)
             <a href="{{ route($card['route']) }}" class="card card-hover block p-5">
                 <p class="text-2xl" aria-hidden="true">{{ $card['icon'] }}</p>
@@ -11,6 +11,24 @@
             </a>
         @endforeach
     </div>
+
+    <section class="card mt-6 p-6">
+        <div class="mb-4 flex items-center justify-between">
+            <h2 class="font-heading text-lg font-bold">Pending Enrolments</h2>
+            <a href="{{ route('admin.enrolments.index', ['status' => 'pending']) }}" class="caption font-semibold text-primary underline">Review all</a>
+        </div>
+        @forelse ($pendingEnrolments as $enrolment)
+            <a href="{{ route('admin.enrolments.show', $enrolment) }}" class="flex items-start justify-between gap-3 border-b border-line py-3 last:border-0">
+                <span>
+                    <span class="block text-sm font-semibold">{{ $enrolment->user?->name }} — {{ $enrolment->course?->title }}</span>
+                    <span class="caption text-muted">{{ $enrolment->user?->program?->name }}{{ $enrolment->user?->semester_number ? ' · '.\App\Models\Semester::ordinalName($enrolment->user->semester_number) : '' }} · {{ $enrolment->requested_at?->diffForHumans() }}</span>
+                </span>
+                <span class="chip bg-accent/20 text-navy">Pending</span>
+            </a>
+        @empty
+            <p class="text-sm text-muted">No pending enrolment requests.</p>
+        @endforelse
+    </section>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section class="card p-6">

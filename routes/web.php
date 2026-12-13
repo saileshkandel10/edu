@@ -17,8 +17,17 @@ use App\Http\Controllers\Admin\StudyMaterialController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\EnrolmentController as AdminEnrolmentController;
+use App\Http\Controllers\Admin\StudentController as AdminStudentController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\EnquiryController as PublicEnquiryController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
+use App\Http\Controllers\Student\EnrolmentController as StudentEnrolmentController;
+use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -28,7 +37,7 @@ use Illuminate\Support\Facades\Route;
 | All public content comes from the database, managed in the custom Blade
 | admin below (/admin/*). Structure (pivot 2026-12-13): Bachelor/Master
 | degree levels, programs (BBA/BBM/BIM/BBS/MBA/MBS) and semesters.
-| Student accounts, enrolment, payments and LMS arrive in Batches 4-7.
+| Student accounts + enrolment arrived in Batch 4; payments/LMS in Batches 5-7.
 */
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -57,8 +66,51 @@ Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 
-Route::get('/login', [PageController::class, 'login'])->name('login');
-Route::get('/register', [PageController::class, 'register'])->name('register');
+/*
+|--------------------------------------------------------------------------
+| Aarem — student accounts + enrolment (Batch 4)
+|--------------------------------------------------------------------------
+| Registration/login, password reset, email verification (implemented
+| but not enforced until real SMTP is configured), student dashboard,
+| profile and enrolment requests. No online payment yet (Batch 5):
+| the academy confirms fees/payment on WhatsApp after approving.
+*/
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'show'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])
+        ->middleware('throttle:10,1')->name('login.attempt');
+    Route::get('/register', [RegisterController::class, 'show'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])
+        ->middleware('throttle:10,1')->name('register.store');
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:5,1')->name('password.update');
+});
+
+Route::middleware(['auth', 'student'])->group(function () {
+    Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/my-courses', [StudentDashboardController::class, 'myCourses'])->name('my-courses');
+    Route::get('/profile', [StudentProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [StudentProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/password', [StudentProfileController::class, 'updatePassword'])
+        ->middleware('throttle:5,1')->name('profile.password');
+    Route::get('/courses/{course}/enrol', [StudentEnrolmentController::class, 'create'])->name('enrol.create');
+    Route::post('/courses/{course}/enrol', [StudentEnrolmentController::class, 'store'])
+        ->middleware('throttle:10,1')->name('enrol.store');
+    Route::patch('/enrolments/{enrolment}/cancel', [StudentEnrolmentController::class, 'cancel'])->name('enrolments.cancel');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')->name('verification.send');
+});
 
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
@@ -111,6 +163,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/enquiries/{enquiry}', [EnquiryController::class, 'show'])->name('enquiries.show');
         Route::patch('/enquiries/{enquiry}/status', [EnquiryController::class, 'updateStatus'])->name('enquiries.status');
         Route::delete('/enquiries/{enquiry}', [EnquiryController::class, 'destroy'])->name('enquiries.destroy');
+
+        Route::get('/enrolments', [AdminEnrolmentController::class, 'index'])->name('enrolments.index');
+        Route::get('/enrolments/{enrolment}', [AdminEnrolmentController::class, 'show'])->name('enrolments.show');
+        Route::patch('/enrolments/{enrolment}/review', [AdminEnrolmentController::class, 'review'])->name('enrolments.review');
+        Route::get('/students', [AdminStudentController::class, 'index'])->name('students.index');
+        Route::get('/students/{student}', [AdminStudentController::class, 'show'])->name('students.show');
 
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');

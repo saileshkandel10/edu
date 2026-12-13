@@ -28,6 +28,8 @@
         ['Articles', 'admin.articles.index', '📰'],
         ['Testimonials', 'admin.testimonials.index', '💬'],
         ['FAQs', 'admin.faqs.index', '❓'],
+        ['Enrolments', 'admin.enrolments.index', '📝'],
+        ['Students', 'admin.students.index', '🧑‍🎓'],
         ['Enquiries', 'admin.enquiries.index', '✉️'],
         ['Site Settings', 'admin.settings.index', '⚙️'],
     ];
@@ -54,6 +56,12 @@
                         @php $newEnquiries = \App\Models\Enquiry::where('status', 'new')->count(); @endphp
                         @if ($newEnquiries > 0)
                             <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-navy">{{ $newEnquiries }}</span>
+                        @endif
+                    @endif
+                    @if ($label === 'Enrolments')
+                        @php $pendingEnrolments = \App\Models\Enrolment::where('status', 'pending')->count(); @endphp
+                        @if ($pendingEnrolments > 0)
+                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-navy">{{ $pendingEnrolments }}</span>
                         @endif
                     @endif
                 </a>

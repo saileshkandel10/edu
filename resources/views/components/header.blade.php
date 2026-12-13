@@ -62,8 +62,33 @@
         </nav>
 
         <div class="hidden items-center gap-2 lg:flex">
-            <a href="{{ route('login') }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">Login</a>
-            <a href="{{ route('register') }}" class="btn rounded-xl bg-primary px-4 py-2.5 text-white hover:bg-primary-dark">Get Started</a>
+            @guest
+                <a href="{{ route('login') }}" class="btn rounded-xl border border-line bg-white px-4 py-2.5 text-navy hover:border-primary hover:text-primary">Login</a>
+                <a href="{{ route('register') }}" class="btn rounded-xl bg-primary px-4 py-2.5 text-white hover:bg-primary-dark">Get Started</a>
+            @else
+                <div class="relative" @mouseenter="openMenu = 'account'" @mouseleave="openMenu = null">
+                    <button type="button" class="btn flex items-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-white"
+                            :aria-expanded="openMenu === 'account'" aria-haspopup="true"
+                            @click="openMenu = openMenu === 'account' ? null : 'account'">
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-xs font-bold text-navy">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                        {{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }} <span aria-hidden="true">▾</span>
+                    </button>
+                    <div x-show="openMenu === 'account'" x-cloak x-transition.opacity
+                         class="absolute right-0 top-full w-56 rounded-2xl border border-line bg-white p-2 shadow-xl">
+                        @if (auth()->user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Admin Panel</a>
+                        @else
+                            <a href="{{ route('dashboard') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Dashboard</a>
+                            <a href="{{ route('my-courses') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">My Courses</a>
+                            <a href="{{ route('profile.edit') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Profile</a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="nav-link block w-full rounded-xl px-3 py-2.5 text-left text-navy hover:bg-canvas">Logout</button>
+                        </form>
+                    </div>
+                </div>
+            @endguest
         </div>
 
         <button type="button" class="rounded-xl border border-line p-2.5 lg:hidden" @click="mobile = !mobile"
@@ -98,10 +123,27 @@
             <a href="{{ route('materials') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Study Materials</a>
             <a href="{{ route('about') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">About Us</a>
             <a href="{{ route('contact') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Contact</a>
-            <div class="flex gap-2 pt-3">
-                <a href="{{ route('login') }}" class="btn flex-1 rounded-xl border border-line px-4 py-3 text-center text-navy">Login</a>
-                <a href="{{ route('register') }}" class="btn flex-1 rounded-xl bg-primary px-4 py-3 text-center text-white">Get Started</a>
-            </div>
+            @guest
+                <div class="flex gap-2 pt-3">
+                    <a href="{{ route('login') }}" class="btn flex-1 rounded-xl border border-line px-4 py-3 text-center text-navy">Login</a>
+                    <a href="{{ route('register') }}" class="btn flex-1 rounded-xl bg-primary px-4 py-3 text-center text-white">Get Started</a>
+                </div>
+            @else
+                <div class="border-t border-line pt-3">
+                    <p class="caption px-3 font-semibold uppercase tracking-wide text-muted">{{ auth()->user()->name }}</p>
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Admin Panel</a>
+                    @else
+                        <a href="{{ route('dashboard') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Dashboard</a>
+                        <a href="{{ route('my-courses') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">My Courses</a>
+                        <a href="{{ route('profile.edit') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Profile</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="nav-link block w-full rounded-lg px-3 py-2.5 text-left text-navy hover:bg-canvas">Logout</button>
+                    </form>
+                </div>
+            @endguest
         </div>
     </nav>
 </header>

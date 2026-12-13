@@ -39,7 +39,8 @@
                 <div class="card p-4"><dt class="caption font-semibold uppercase tracking-wide text-muted">Duration</dt>
                     <dd class="mt-1 font-semibold text-navy">{{ $course->duration_text ?: 'Duration: to be announced' }}</dd></div>
             </dl>
-            <div class="mt-7 flex flex-wrap gap-3">
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+                <x-enrol-button :course="$course" />
                 <button type="button" class="btn rounded-xl bg-primary px-5 py-3 text-white hover:bg-primary-dark"
                         @click="$dispatch('open-enquiry', { title: @js('Enquire: '.$course->title), type: 'course', courseId: {{ $course->id }}, subject: @js('Course enquiry: '.$course->title) })">Enquire About This Course</button>
                 <a href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I want to enquire about the course: '.$course->title) }}"
