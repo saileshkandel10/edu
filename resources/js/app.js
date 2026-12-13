@@ -129,7 +129,7 @@ Alpine.data('heroSlider', (n = 1) => ({
         clearTimeout(this.settleTimer);
         this.settleTimer = setTimeout(() => this.settle(), 140);
     },
-    start() { this.stop(); if (!this.reduced) this.timer = setInterval(() => this.next(), 5000); },
+    start() { this.stop(); if (!this.reduced) this.timer = setInterval(() => this.next(), 1000); },
     stop() { if (this.timer) clearInterval(this.timer); this.timer = null; },
     pauseThenResume() {
         this.stop();
