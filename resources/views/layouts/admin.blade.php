@@ -55,7 +55,7 @@
                 @php $active = str_starts_with($current, str_replace('.index', '', $route)) && $route !== 'admin.dashboard' || $current === $route; @endphp
                 <a href="{{ route($route) }}"
                    class="side-link {{ $active ? 'side-link-active' : '' }}">
-                    <x-icon :name="$icon" class="h-5 w-5" /> {{ $label }}
+                    {{ $label }}
                     @if ($label === 'Enquiries')
                         @php $newEnquiries = \App\Models\Enquiry::where('status', 'new')->count(); @endphp
                         @if ($newEnquiries > 0)
@@ -78,7 +78,7 @@
             @endforeach
         </nav>
         <div class="px-5 pb-6">
-            <a href="{{ route('home') }}" class="side-link"><x-icon name="globe" class="h-5 w-5" /> View public website</a>
+            <a href="{{ route('home') }}" class="side-link">View public website</a>
         </div>
     </aside>
     <div class="fixed inset-0 z-30 bg-navy/50 lg:hidden" x-show="sidebar" x-cloak @click="sidebar = false"></div>
