@@ -17,7 +17,6 @@
                     @foreach ($navLevels as $level)
                         <a href="{{ route('courses.index', ['level' => $level->slug]) }}"
                            class="flex items-start gap-3 rounded-xl px-3 py-2.5 hover:bg-canvas">
-                            <span aria-hidden="true">{{ $level->icon }}</span>
                             <span><span class="nav-link block text-heading">{{ $level->name }}</span>
                             <span class="caption block text-muted">{{ $level->range_label }}</span></span>
                         </a>
@@ -27,7 +26,7 @@
                     <div class="grid grid-cols-2">
                         @foreach ($navPrograms as $program)
                             <a href="{{ route('programs.show', $program->slug) }}"
-                               class="nav-link rounded-xl px-3 py-2 text-heading hover:bg-canvas">{{ $program->icon }} {{ $program->name }}</a>
+                               class="nav-link rounded-xl px-3 py-2 text-heading hover:bg-canvas">{{ $program->name }}</a>
                         @endforeach
                     </div>
                     <a href="{{ route('courses.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-primary hover:bg-canvas">View all courses →</a>
@@ -48,7 +47,6 @@
                         @foreach ($navPrograms->where('academic_level_id', $level->id) as $program)
                             <a href="{{ route('programs.show', $program->slug) }}"
                                class="flex items-start gap-3 rounded-xl px-3 py-2 hover:bg-canvas">
-                                <span aria-hidden="true">{{ $program->icon }}</span>
                                 <span class="nav-link block text-heading">{{ $program->name }}</span>
                             </a>
                         @endforeach
@@ -80,13 +78,13 @@
                         @elseif (auth()->user()->isTeacher())
                             <a href="{{ route('teacher.dashboard') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">Teacher Dashboard</a>
                             <a href="{{ route('teacher.courses.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">My Courses</a>
-                            <a href="{{ route('teacher.live-classes.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">🔴 Live Classes</a>
+                            <a href="{{ route('teacher.live-classes.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">Live Classes</a>
                             <a href="{{ route('teacher.earnings') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">Earnings</a>
                             <a href="{{ route('teacher.profile.edit') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">Profile</a>
                         @else
                             <a href="{{ route('dashboard') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">Dashboard</a>
                             <a href="{{ route('my-courses') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">My Courses</a>
-                            <a href="{{ route('live-classes.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">🔴 Live Classes</a>
+                            <a href="{{ route('live-classes.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">Live Classes</a>
                             <a href="{{ route('orders.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">Payment History</a>
                             <a href="{{ route('profile.edit') }}" class="nav-link block rounded-xl px-3 py-2.5 text-heading hover:bg-canvas">Profile</a>
                         @endif
@@ -124,7 +122,7 @@
                 @foreach ($navLevels as $level)
                     <p class="caption px-3 pb-1 pt-2 font-semibold uppercase tracking-wide text-muted">{{ $level->name }}</p>
                     @foreach ($navPrograms->where('academic_level_id', $level->id) as $program)
-                        <a href="{{ route('programs.show', $program->slug) }}" class="nav-link block rounded-lg px-3 py-2 text-heading hover:bg-canvas">{{ $program->icon }} {{ $program->name }}</a>
+                        <a href="{{ route('programs.show', $program->slug) }}" class="nav-link block rounded-lg px-3 py-2 text-heading hover:bg-canvas">{{ $program->name }}</a>
                     @endforeach
                 @endforeach
             </div>
@@ -144,13 +142,13 @@
                     @elseif (auth()->user()->isTeacher())
                         <a href="{{ route('teacher.dashboard') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">Teacher Dashboard</a>
                         <a href="{{ route('teacher.courses.index') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">My Courses</a>
-                        <a href="{{ route('teacher.live-classes.index') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">🔴 Live Classes</a>
+                        <a href="{{ route('teacher.live-classes.index') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">Live Classes</a>
                         <a href="{{ route('teacher.earnings') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">Earnings</a>
                         <a href="{{ route('teacher.profile.edit') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">Profile</a>
                     @else
                         <a href="{{ route('dashboard') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">Dashboard</a>
                         <a href="{{ route('my-courses') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">My Courses</a>
-                        <a href="{{ route('live-classes.index') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">🔴 Live Classes</a>
+                        <a href="{{ route('live-classes.index') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">Live Classes</a>
                         <a href="{{ route('orders.index') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">Payment History</a>
                         <a href="{{ route('profile.edit') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">Profile</a>
                     @endif
