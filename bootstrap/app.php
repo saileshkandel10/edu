@@ -13,6 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind Vercel's proxy, trust X-Forwarded-* so generated URLs
+        // use https and the real client IP (rate limiting) is seen.
+        // Locally and on cPanel (no VERCEL env var) proxies stay untrusted.
+        if (env('VERCEL')) {
+            $middleware->trustProxies(at: '*');
+        }
+
         $middleware->alias([
             'admin' => EnsureAdmin::class,
         ]);

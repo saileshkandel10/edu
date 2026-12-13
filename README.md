@@ -263,6 +263,108 @@ and ensure `storage/` and `bootstrap/cache/` are writable. Pre-built assets
 are committed in `public/build/`, so Node is not required on the server
 unless you change CSS/JS.
 
+## Deploying on Vercel
+
+The project is Vercel-ready: `vercel.json`, `api/index.php` and
+`.vercelignore` are committed. PHP runs through the community
+[`vercel-php`](https://github.com/vercel-community/php) runtime —
+`vercel-php@0.7.4` = PHP 8.3.x (matching local/cPanel). It is **not** an
+official Vercel runtime; Vercel recommends a container runtime for new
+PHP projects, so treat this as a convenient serverless option, not the
+only one. Frontend assets are prebuilt in `public/build/` and committed,
+so no npm build runs on Vercel (`installCommand`/`buildCommand` are
+null); the runtime runs `composer install` itself.
+
+**Important limits:** Vercel's filesystem is read-only except `/tmp`,
+there are no queue workers or scheduler, and **Vercel has no MySQL**.
+An external database is required. Admin file uploads (teacher photos,
+course thumbnails, material PDFs) are written to local disk and will
+**not persist** on Vercel — use image URLs / external links for now, or
+add S3/Vercel Blob storage later. Enquiries, admin login and all site
+content persist in the external database.
+
+### 1. Create the external database (do this first)
+
+Recommended: **Neon Postgres** from the Vercel Marketplace (Storage tab
+in your Vercel project) — serverless-friendly, pooled connections, free
+tier. Migrations are engine-agnostic (MySQL/Postgres/SQLite). An
+external MySQL (Aiven, Railway) also works with `DB_CONNECTION=mysql`.
+
+### 2. Import the GitHub repo into Vercel
+
+1. Vercel dashboard → **Add New → Project** → import
+   `saileshkandel10/edu`.
+2. Framework Preset: **Other**. Root Directory: `./`.
+   Leave Build/Install/Output settings empty — `vercel.json` controls
+   them. Node.js version: 22.x (runtime autodetects).
+
+### 3. Set Environment Variables (Production)
+
+Project Settings → Environment Variables. Generate `APP_KEY` locally
+with `php artisan key:generate --show` and paste the value — never
+commit it.
+
+```dotenv
+APP_NAME=Aarem Online Educational Academy
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:...
+APP_URL=https://<your-project>.vercel.app
+APP_TIMEZONE=Asia/Kathmandu
+
+# Neon Postgres example (use the pooled connection host):
+DB_CONNECTION=pgsql
+DB_HOST=<endpoint>-pooler.<region>.aws.neon.tech
+DB_PORT=5432
+DB_DATABASE=<database>
+DB_USERNAME=<user>
+DB_PASSWORD=<password>
+DB_SSLMODE=require
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
+LOG_CHANNEL=stderr
+```
+
+`api/index.php` also defaults the session/cache/queue/log drivers and
+points Laravel's bootstrap caches and compiled Blade views at `/tmp`
+when running on Vercel, so those work even if you skip them above.
+For external MySQL instead: `DB_CONNECTION=mysql`, `DB_PORT=3306`,
+and your provider's host/database/user/password (drop `DB_SSLMODE`).
+
+### 4. Migrate and seed the external database
+
+From your local machine (with this repo checked out), point Laravel at
+the external database once and run migrations + seeders. The admin user
+is created from `ADMIN_*` — set a real email and a strong password.
+
+```bash
+DB_CONNECTION=pgsql DB_HOST=<pooler-host> DB_PORT=5432 \
+DB_DATABASE=<database> DB_USERNAME=<user> DB_PASSWORD=<password> \
+DB_SSLMODE=require \
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='<strong-password>' \
+php artisan migrate --seed --force
+```
+
+(For MySQL, swap in `DB_CONNECTION=mysql DB_PORT=3306` and drop
+`DB_SSLMODE`.) Seeding is idempotent; re-running it refreshes demo/real
+content and the admin user.
+
+### 5. Deploy and verify
+
+Deploy from the Vercel dashboard (or push to `main`). Then check:
+homepage, `/courses`, `/programs/mbs`, `/admin/login` (log in and
+**change the admin password**), submit a test enquiry and confirm it
+appears in the admin inbox. Runtime logs are in Vercel → Logs
+(`LOG_CHANNEL=stderr`).
+
+### 6. Custom domain (later)
+
+Vercel Project → Settings → Domains → add your domain and follow the
+DNS instructions, then update `APP_URL` to the https domain and
+redeploy.
+
 ## Verification (Batch 1, 2026-12-13)
 - Real `composer create-project laravel/laravel:^12.0`; framework v12.77.0.
   The build machine lacked ext-dom/ext-xml, so local install used
