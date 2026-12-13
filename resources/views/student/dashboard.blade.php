@@ -31,7 +31,7 @@
                 </p>
                 <p class="caption mt-1 text-muted">
                     {{ $notice->reviewed_at?->timezone('Asia/Kathmandu')->format('d M Y') }}
-                    @if ($notice->status === 'approved') · The academy will confirm fees and payment details on WhatsApp. @endif
+                    @if ($notice->status === 'approved') · If a fee applies and you have not paid yet, use Pay Now below or ask on WhatsApp. @endif
                     @if ($notice->note) · Note: {{ $notice->note }} @endif
                 </p>
             </div>
@@ -52,7 +52,15 @@
                                     <p class="caption text-muted">Requested {{ $enrolment->requested_at?->timezone('Asia/Kathmandu')->format('d M Y') ?? $enrolment->created_at->format('d M Y') }}
                                         @if ($enrolment->note) · {{ $enrolment->note }} @endif</p>
                                 </div>
+                                @if (isset($paidOrders[$enrolment->course_id]))
+                                    <span class="chip bg-success/10 text-success">✓ Paid</span>
+                                    <a href="{{ route('orders.invoice', $paidOrders[$enrolment->course_id]) }}" class="caption font-semibold text-primary underline">Invoice</a>
+                                @endif
                                 <span class="chip {{ $enrolment->status_badge_classes }}">{{ $enrolment->status_label }}</span>
+                                @if ($enrolment->status === 'approved' && ! isset($paidOrders[$enrolment->course_id])
+                                    && $enrolment->course?->effective_price !== null && (float) $enrolment->course->effective_price > 0)
+                                    <a href="{{ route('checkout.show', $enrolment->course) }}" class="btn rounded-xl bg-primary px-4 py-2 text-white hover:bg-primary-dark">Pay Now</a>
+                                @endif
                                 @if ($enrolment->status === 'pending')
                                     <form method="POST" action="{{ route('enrolments.cancel', $enrolment) }}"
                                           onsubmit="return confirm('Cancel this enrolment request?')">
@@ -100,7 +108,9 @@
                 </section>
                 <section class="card mt-5 p-5">
                     <h2 class="h-card">Need Help?</h2>
-                    <p class="mt-2 text-[15px] text-muted">Fees and payment are confirmed by the academy on WhatsApp after your enrolment is approved.</p>
+                    <p class="mt-2 text-[15px] text-muted">Priced courses can be paid online (eSewa/Khalti/manual receipt).
+                        For courses with fees to be announced, the academy confirms payment on WhatsApp.</p>
+                    <a href="{{ route('orders.index') }}" class="btn mt-3 block rounded-xl border border-line px-5 py-3 text-center text-navy hover:border-primary hover:text-primary">Payment History</a>
                     <a href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I need guidance about courses for '.($user->study_label ?? 'my program').'.') }}"
                        target="_blank" rel="noopener" class="btn mt-4 block rounded-xl bg-success px-5 py-3 text-center text-white hover:brightness-95">Chat on WhatsApp</a>
                 </section>

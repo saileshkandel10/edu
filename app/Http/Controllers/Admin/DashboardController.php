@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Enquiry;
 use App\Models\Enrolment;
 use App\Models\LiveClass;
+use App\Models\Order;
 use App\Models\Program;
 use App\Models\StudyMaterial;
 use App\Models\Teacher;
@@ -32,6 +33,13 @@ class DashboardController extends Controller
             'pendingEnrolments' => Enrolment::pending()
                 ->with(['user:id,name,program_id,semester_number', 'user.program:id,name', 'course:id,title'])
                 ->latest('requested_at')->limit(6)->get(),
+            'revenue' => [
+                'today' => (float) Order::where('status', 'paid')->whereDate('paid_at', today())->sum('total'),
+                'month' => (float) Order::where('status', 'paid')
+                    ->whereBetween('paid_at', [now()->startOfMonth(), now()->endOfMonth()])->sum('total'),
+                'total' => (float) Order::where('status', 'paid')->sum('total'),
+                'pendingVerification' => Order::where('status', 'pending_verification')->count(),
+            ],
             'upcomingClasses' => LiveClass::where('status', 'scheduled')
                 ->orderByRaw('starts_at is null')->orderBy('starts_at')->orderBy('sort_order')
                 ->limit(5)->get(),

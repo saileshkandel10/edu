@@ -14,7 +14,12 @@
                     <div class="p-5">
                         <div class="flex items-start justify-between gap-3">
                             <h2 class="h-card"><a href="{{ route('courses.show', $course?->slug) }}" class="hover:text-primary">{{ $course?->title }}</a></h2>
-                            <span class="chip {{ $enrolment->status_badge_classes }}">{{ $enrolment->status_label }}</span>
+                            <span class="flex shrink-0 flex-col items-end gap-1">
+                                <span class="chip {{ $enrolment->status_badge_classes }}">{{ $enrolment->status_label }}</span>
+                                @if (isset($paidOrders[$course?->id]))
+                                    <span class="chip bg-success/10 text-success">✓ Paid</span>
+                                @endif
+                            </span>
                         </div>
                         <p class="caption mt-2 text-muted">
                             {{ $course?->teachers->pluck('name')->join(', ') ?: 'Teacher to be announced' }}
@@ -29,6 +34,13 @@
                         @empty
                             <p class="mt-1.5 text-[15px] text-muted">Schedule to be announced.</p>
                         @endforelse
+                        @if (isset($paidOrders[$course?->id]))
+                            <a href="{{ route('orders.invoice', $paidOrders[$course->id]) }}"
+                               class="btn mt-4 inline-block rounded-xl border border-line px-4 py-2.5 text-navy hover:border-primary hover:text-primary">Invoice</a>
+                        @elseif ($course?->effective_price !== null && (float) $course->effective_price > 0)
+                            <a href="{{ route('checkout.show', $course) }}"
+                               class="btn mt-4 inline-block rounded-xl bg-primary px-4 py-2.5 text-white hover:bg-primary-dark">Pay Now</a>
+                        @endif
                         <a href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I am enrolled in '.$course?->title.'. Please share the class details.') }}"
                            target="_blank" rel="noopener" class="btn mt-4 inline-block rounded-xl border border-line px-4 py-2.5 text-navy hover:border-primary hover:text-primary">Ask on WhatsApp</a>
                     </div>

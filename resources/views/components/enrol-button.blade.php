@@ -10,6 +10,12 @@
     <span class="chip bg-accent/15 text-navy {{ $block ? 'justify-center px-5 py-3 text-[15px]' : '' }}">Enrolment Requested</span>
 @elseif (auth()->check() && auth()->user()->isAdmin())
     <span class="chip bg-canvas text-muted {{ $block ? 'justify-center px-5 py-3 text-[15px]' : '' }}">Admin view</span>
+@elseif ($course->effective_price !== null && (float) $course->effective_price > 0)
+    <a href="{{ route('checkout.show', $course) }}"
+       class="btn rounded-xl bg-accent px-5 py-3 text-navy hover:brightness-95 {{ $block ? 'block w-full text-center' : '' }}">Enrol &amp; Pay</a>
+@elseif ($course->effective_price !== null)
+    <a href="{{ route('enrol.create', $course) }}"
+       class="btn rounded-xl bg-accent px-5 py-3 text-navy hover:brightness-95 {{ $block ? 'block w-full text-center' : '' }}">Enrol Free</a>
 @else
     <a href="{{ route('enrol.create', $course) }}"
        class="btn rounded-xl bg-accent px-5 py-3 text-navy hover:brightness-95 {{ $block ? 'block w-full text-center' : '' }}">Enrol Now</a>

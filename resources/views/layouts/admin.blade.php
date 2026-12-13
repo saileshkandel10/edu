@@ -29,6 +29,8 @@
         ['Testimonials', 'admin.testimonials.index', '💬'],
         ['FAQs', 'admin.faqs.index', '❓'],
         ['Enrolments', 'admin.enrolments.index', '📝'],
+        ['Orders', 'admin.orders.index', '🧾'],
+        ['Coupons', 'admin.coupons.index', '🎟️'],
         ['Students', 'admin.students.index', '🧑‍🎓'],
         ['Enquiries', 'admin.enquiries.index', '✉️'],
         ['Site Settings', 'admin.settings.index', '⚙️'],
@@ -56,6 +58,12 @@
                         @php $newEnquiries = \App\Models\Enquiry::where('status', 'new')->count(); @endphp
                         @if ($newEnquiries > 0)
                             <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-navy">{{ $newEnquiries }}</span>
+                        @endif
+                    @endif
+                    @if ($label === 'Orders')
+                        @php $pendingVerify = \App\Models\Order::where('status', 'pending_verification')->count(); @endphp
+                        @if ($pendingVerify > 0)
+                            <span class="ml-auto rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-navy">{{ $pendingVerify }}</span>
                         @endif
                     @endif
                     @if ($label === 'Enrolments')

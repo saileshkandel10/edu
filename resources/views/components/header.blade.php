@@ -80,6 +80,7 @@
                         @else
                             <a href="{{ route('dashboard') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Dashboard</a>
                             <a href="{{ route('my-courses') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">My Courses</a>
+                            <a href="{{ route('orders.index') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Payment History</a>
                             <a href="{{ route('profile.edit') }}" class="nav-link block rounded-xl px-3 py-2.5 text-navy hover:bg-canvas">Profile</a>
                         @endif
                         <form method="POST" action="{{ route('logout') }}">
@@ -136,6 +137,7 @@
                     @else
                         <a href="{{ route('dashboard') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Dashboard</a>
                         <a href="{{ route('my-courses') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">My Courses</a>
+                        <a href="{{ route('orders.index') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Payment History</a>
                         <a href="{{ route('profile.edit') }}" class="nav-link block rounded-lg px-3 py-2.5 text-navy hover:bg-canvas">Profile</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">

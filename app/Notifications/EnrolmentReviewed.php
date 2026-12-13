@@ -32,7 +32,7 @@ class EnrolmentReviewed extends Notification
                 : 'Enrolment update: '.$course.' — Aarem Online Educational Academy')
             ->greeting('Namaste '.$notifiable->name.',')
             ->line($approved
-                ? 'Your enrolment in "'.$course.'" has been approved. The academy will confirm fees and payment details with you on WhatsApp.'
+                ? 'Your enrolment in "'.$course.'" has been approved. If a fee applies, you can pay online from your dashboard (eSewa/Khalti/manual) or ask the academy on WhatsApp.'
                 : 'Your enrolment request for "'.$course.'" could not be approved at this time. Please contact the academy on WhatsApp for guidance.');
 
         if ($this->enrolment->note) {

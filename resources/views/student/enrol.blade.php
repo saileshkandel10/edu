@@ -16,9 +16,22 @@
                 <div class="flex justify-between gap-4"><dt class="text-muted">Price</dt><dd class="font-semibold text-navy">{{ $course->price_label }}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-muted">Student</dt><dd class="font-semibold text-navy">{{ $user->name }}{{ $user->study_label ? ' · '.$user->study_label : '' }}</dd></div>
             </dl>
-            <p class="mt-5 rounded-xl bg-accent/15 px-4 py-3 text-[15px] font-medium text-navy">
-                No payment is taken online yet. After you request enrolment, the academy reviews it and confirms fees and payment details with you on WhatsApp.
-            </p>
+            @if ($course->effective_price === null)
+                <p class="mt-5 rounded-xl bg-accent/15 px-4 py-3 text-[15px] font-medium text-navy">
+                    Fees for this course are to be announced. Request enrolment and the academy will confirm fees
+                    and payment details with you on WhatsApp.
+                </p>
+            @elseif ((float) $course->effective_price <= 0)
+                <p class="mt-5 rounded-xl bg-success/10 px-4 py-3 text-[15px] font-medium text-navy">
+                    This course is free — enrolment is confirmed instantly, no payment needed.
+                </p>
+            @else
+                <p class="mt-5 rounded-xl bg-primary/10 px-4 py-3 text-[15px] font-medium text-navy">
+                    You can pay online by eSewa, Khalti or manual receipt on the
+                    <a href="{{ route('checkout.show', $course) }}" class="font-semibold text-primary underline">checkout page</a>,
+                    or request enrolment first and pay after approval.
+                </p>
+            @endif
             <form class="mt-6" method="POST" action="{{ route('enrol.store', $course) }}">
                 @csrf
                 <button type="submit" class="btn w-full rounded-xl bg-primary px-5 py-3 text-white hover:bg-primary-dark">Request Enrolment</button>

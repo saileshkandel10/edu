@@ -295,9 +295,27 @@ class DemoContentSeeder extends Seeder
             ['stats_programs', '6', 'stats', 'Programs Supported — BBA/BBM/BIM/BBS/MBA/MBS (stat)'],
             ['stats_universities', '3', 'stats', 'Universities Covered — TU/PU/Pokhara (stat)'],
             ['stats_top_lecture_views', '15K+', 'stats', 'Views on Top YouTube Lecture (stat)'],
+            // Batch 5 payments: toggles on, manual details intentionally
+            // blank placeholders — the academy adds real bank/wallet
+            // details in Admin > Site Settings before manual checkout
+            // becomes available. Gateway secrets are env-only.
+            ['payment_esewa_enabled', '1', 'payments', 'Enable eSewa checkout'],
+            ['payment_khalti_enabled', '1', 'payments', 'Enable Khalti checkout'],
+            ['payment_manual_enabled', '1', 'payments', 'Enable manual payments'],
+            ['manual_bank_name', '', 'payments', 'Manual payment — bank name'],
+            ['manual_account_name', '', 'payments', 'Manual payment — account holder name'],
+            ['manual_account_number', '', 'payments', 'Manual payment — account number'],
+            ['manual_esewa_id', '', 'payments', 'Manual payment — eSewa wallet ID'],
+            ['manual_khalti_id', '', 'payments', 'Manual payment — Khalti wallet ID'],
+            ['manual_payment_instructions', '', 'payments', 'Manual payment — instructions'],
         ];
         foreach ($rows as [$key, $value, $group, $label]) {
-            Setting::updateOrCreate(['key' => $key], ['value' => $value, 'group' => $group, 'label' => $label]);
+            if ($group === 'payments') {
+                // Never wipe bank/wallet details the academy entered.
+                Setting::firstOrCreate(['key' => $key], ['value' => $value, 'group' => $group, 'label' => $label]);
+            } else {
+                Setting::updateOrCreate(['key' => $key], ['value' => $value, 'group' => $group, 'label' => $label]);
+            }
         }
         // Retire the old placeholder stat keys.
         Setting::whereIn('key', ['stats_teachers', 'stats_courses', 'stats_resources', 'stats_students'])->delete();

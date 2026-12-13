@@ -12,6 +12,27 @@
         @endforeach
     </div>
 
+    @isset($revenue)
+        <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <a href="{{ route('admin.orders.index', ['status' => 'paid']) }}" class="card card-hover block p-5">
+                <p class="caption text-muted">Revenue today</p>
+                <p class="mt-1 font-heading text-2xl font-extrabold">NPR {{ number_format($revenue['today']) }}</p>
+            </a>
+            <a href="{{ route('admin.orders.index', ['status' => 'paid']) }}" class="card card-hover block p-5">
+                <p class="caption text-muted">Revenue this month</p>
+                <p class="mt-1 font-heading text-2xl font-extrabold">NPR {{ number_format($revenue['month']) }}</p>
+            </a>
+            <a href="{{ route('admin.orders.index', ['status' => 'paid']) }}" class="card card-hover block p-5">
+                <p class="caption text-muted">Total revenue (paid)</p>
+                <p class="mt-1 font-heading text-2xl font-extrabold">NPR {{ number_format($revenue['total']) }}</p>
+            </a>
+            <a href="{{ route('admin.orders.index', ['status' => 'pending_verification']) }}" class="card card-hover block p-5">
+                <p class="caption text-muted">Receipts to verify</p>
+                <p class="mt-1 font-heading text-2xl font-extrabold">{{ $revenue['pendingVerification'] }}</p>
+            </a>
+        </div>
+    @endisset
+
     <section class="card mt-6 p-6">
         <div class="mb-4 flex items-center justify-between">
             <h2 class="font-heading text-lg font-bold">Pending Enrolments</h2>

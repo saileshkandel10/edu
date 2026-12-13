@@ -57,6 +57,7 @@
             <p class="flex gap-5">
                 <a class="hover:text-white" href="{{ route('privacy') }}">Privacy Policy</a>
                 <a class="hover:text-white" href="{{ route('terms') }}">Terms and Conditions</a>
+                <a class="hover:text-white" href="{{ route('refund-policy') }}">Refund Policy</a>
             </p>
         </div>
     </div>

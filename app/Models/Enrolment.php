@@ -27,6 +27,7 @@ class Enrolment extends Model
 
     public function user() { return $this->belongsTo(User::class); }
     public function course() { return $this->belongsTo(Course::class); }
+    public function orders() { return $this->hasMany(Order::class); }
     public function reviewer() { return $this->belongsTo(User::class, 'reviewed_by'); }
 
     public function scopePending(Builder $query): Builder

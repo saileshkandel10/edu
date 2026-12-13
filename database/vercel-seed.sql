@@ -4,11 +4,14 @@
 -- Schema for ALL tables; data rows excluded for: users (admin is created
 -- at runtime from ADMIN_* env vars; students register themselves),
 -- sessions, cache, cache_locks, jobs, job_batches, failed_jobs,
--- password_reset_tokens, enquiries, enrolments.
+-- password_reset_tokens, enquiries, enrolments, orders, coupons.
+-- Payment settings rows are placeholders (manual bank/wallet details
+-- blank until the academy adds them; gateway secrets are env-only).
 -- TEMPORARY fallback only: loaded into /tmp on Vercel cold start when no
--- external database is configured. Student accounts/enrolments created
--- on Vercel reset on cold start until Neon/external DB is connected.
--- Replace with Neon/external DB.
+-- external database is configured. Student accounts/enrolments/orders
+-- created on Vercel reset on cold start until Neon/external DB is
+-- connected. Replace with Neon/external DB.
+
 BEGIN TRANSACTION;
 CREATE TABLE "academic_levels" ("id" integer primary key autoincrement not null, "name" varchar not null, "slug" varchar not null, "range_label" varchar, "description" text, "image" varchar, "icon" varchar, "sort_order" integer not null default '0', "status" varchar not null default 'published', "created_at" datetime, "updated_at" datetime);
 INSERT INTO "academic_levels" VALUES(5,'Bachelor Level','bachelor','BBA · BBM · BIM · BBS','Online tuition, study material and exam preparation for Bachelor level students.','images/levels/bachelor.svg','🎓',1,'published','2026-12-13 12:19:02','2026-12-13 12:19:02');
@@ -27,6 +30,7 @@ Lecturer: Mr. Ram Khadka. For online tuition and admission, WhatsApp 9843543297,
 CREATE TABLE "cache" ("key" varchar not null, "value" text not null, "expiration" integer not null, primary key ("key"));
 CREATE TABLE "cache_locks" ("key" varchar not null, "owner" varchar not null, "expiration" integer not null, primary key ("key"));
 CREATE TABLE "chapters" ("id" integer primary key autoincrement not null, "course_id" integer not null, "title" varchar not null, "slug" varchar, "description" text, "sort_order" integer not null default '0', "status" varchar not null default 'published', "created_at" datetime, "updated_at" datetime, foreign key("course_id") references "courses"("id") on delete cascade);
+CREATE TABLE "coupons" ("id" integer primary key autoincrement not null, "code" varchar not null, "type" varchar not null default 'percent', "value" numeric not null, "max_uses" integer, "used_count" integer not null default '0', "starts_at" datetime, "expires_at" datetime, "active" tinyint(1) not null default '1', "course_id" integer, "created_at" datetime, "updated_at" datetime, foreign key("course_id") references "courses"("id") on delete set null);
 CREATE TABLE "course_program" ("id" integer primary key autoincrement not null, "course_id" integer not null, "program_id" integer not null, "created_at" datetime, "updated_at" datetime, foreign key("course_id") references "courses"("id") on delete cascade, foreign key("program_id") references "programs"("id") on delete cascade);
 INSERT INTO "course_program" VALUES(1,1,5,'2026-12-13 12:19:05','2026-12-13 12:19:05');
 INSERT INTO "course_program" VALUES(2,2,10,'2026-12-13 12:19:06','2026-12-13 12:19:06');
@@ -94,6 +98,8 @@ INSERT INTO "migrations" VALUES(7,'2026_12_13_000004_create_content_tables',1);
 INSERT INTO "migrations" VALUES(8,'2026_12_13_000005_add_live_class_to_enquiries_table',1);
 INSERT INTO "migrations" VALUES(9,'2026_12_13_000006_pivot_to_bachelor_master_programs',2);
 INSERT INTO "migrations" VALUES(10,'2026_12_13_000007_student_accounts_and_enrolments',3);
+INSERT INTO "migrations" VALUES(11,'2026_12_13_000008_create_orders_and_coupons_tables',4);
+CREATE TABLE "orders" ("id" integer primary key autoincrement not null, "order_number" varchar not null, "user_id" integer not null, "enrolment_id" integer, "course_id" integer not null, "coupon_id" integer, "coupon_code" varchar, "amount" numeric not null, "discount" numeric not null default '0', "total" numeric not null, "currency" varchar not null default 'NPR', "status" varchar not null default 'pending', "payment_method" varchar, "gateway_ref" varchar, "receipt_path" varchar, "note" text, "meta" text, "paid_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade, foreign key("enrolment_id") references "enrolments"("id") on delete set null, foreign key("course_id") references "courses"("id") on delete cascade, foreign key("coupon_id") references "coupons"("id") on delete set null);
 CREATE TABLE "password_reset_tokens" ("email" varchar not null, "token" varchar not null, "created_at" datetime, primary key ("email"));
 CREATE TABLE "program_subject" ("id" integer primary key autoincrement not null, "program_id" integer not null, "subject_id" integer not null, "created_at" datetime, "updated_at" datetime, foreign key("program_id") references "programs"("id") on delete cascade, foreign key("subject_id") references "subjects"("id") on delete cascade);
 INSERT INTO "program_subject" VALUES(22,5,16,'2026-12-13 12:19:03','2026-12-13 12:19:03');
@@ -164,6 +170,15 @@ INSERT INTO "settings" VALUES(11,'stats_facebook_followers','6,387','stats','Fac
 INSERT INTO "settings" VALUES(12,'stats_programs','6','stats','Programs Supported — BBA/BBM/BIM/BBS/MBA/MBS (stat)','2026-12-13 12:08:21','2026-12-13 12:19:08');
 INSERT INTO "settings" VALUES(13,'stats_universities','3','stats','Universities Covered — TU/PU/Pokhara (stat)','2026-12-13 12:08:21','2026-12-13 12:08:21');
 INSERT INTO "settings" VALUES(14,'stats_top_lecture_views','15K+','stats','Views on Top YouTube Lecture (stat)','2026-12-13 12:08:21','2026-12-13 12:08:21');
+INSERT INTO "settings" VALUES(15,'payment_esewa_enabled','1','payments','Enable eSewa checkout','2026-12-13 12:49:27','2026-12-13 12:49:27');
+INSERT INTO "settings" VALUES(16,'payment_khalti_enabled','1','payments','Enable Khalti checkout','2026-12-13 12:49:28','2026-12-13 12:49:28');
+INSERT INTO "settings" VALUES(17,'payment_manual_enabled','1','payments','Enable manual payments','2026-12-13 12:49:28','2026-12-13 12:49:28');
+INSERT INTO "settings" VALUES(18,'manual_bank_name','','payments','Manual payment — bank name','2026-12-13 12:49:28','2026-12-13 12:49:28');
+INSERT INTO "settings" VALUES(19,'manual_account_name','','payments','Manual payment — account holder name','2026-12-13 12:49:28','2026-12-13 12:49:28');
+INSERT INTO "settings" VALUES(20,'manual_account_number','','payments','Manual payment — account number','2026-12-13 12:49:28','2026-12-13 12:49:28');
+INSERT INTO "settings" VALUES(21,'manual_esewa_id','','payments','Manual payment — eSewa wallet ID','2026-12-13 12:49:28','2026-12-13 12:49:28');
+INSERT INTO "settings" VALUES(22,'manual_khalti_id','','payments','Manual payment — Khalti wallet ID','2026-12-13 12:49:28','2026-12-13 12:49:28');
+INSERT INTO "settings" VALUES(23,'manual_payment_instructions','','payments','Manual payment — instructions','2026-12-13 12:49:28','2026-12-13 12:49:28');
 CREATE TABLE "study_materials" ("id" integer primary key autoincrement not null, "academic_level_id" integer, "semester_id" integer, "subject_id" integer, "title" varchar not null, "slug" varchar not null, "category" varchar not null default ('notes'), "label" varchar, "description" text, "file_path" varchar, "external_url" varchar, "is_free" tinyint(1) not null default ('1'), "featured" tinyint(1) not null default ('0'), "downloads" integer not null default ('0'), "sort_order" integer not null default ('0'), "status" varchar not null default ('published'), "created_at" datetime, "updated_at" datetime, "program_id" integer, foreign key("subject_id") references subjects("id") on delete set null on update no action, foreign key("semester_id") references semesters("id") on delete set null on update no action, foreign key("academic_level_id") references academic_levels("id") on delete set null on update no action, foreign key("program_id") references "programs"("id") on delete set null);
 INSERT INTO "study_materials" VALUES(1,NULL,NULL,NULL,'Study Material','study-material','notes','BBA · BBM · BIM · MBA · MBS','Study material provided for enrolled online tuition students.',NULL,NULL,1,1,0,1,'published','2026-12-13 12:08:19','2026-12-13 12:08:19',NULL);
 INSERT INTO "study_materials" VALUES(2,NULL,NULL,NULL,'Old is Gold — Questions & Solutions','old-is-gold-questions-solutions','previous-year','Past board questions','Old question papers with solutions for exam-oriented preparation.',NULL,NULL,1,1,0,2,'published','2026-12-13 12:08:19','2026-12-13 12:08:19',NULL);
@@ -241,8 +256,13 @@ CREATE INDEX "users_role_index" on "users" ("role");
 CREATE INDEX "enrolments_user_id_course_id_index" on "enrolments" ("user_id", "course_id");
 CREATE INDEX "enrolments_course_id_status_index" on "enrolments" ("course_id", "status");
 CREATE INDEX "enrolments_status_index" on "enrolments" ("status");
+CREATE UNIQUE INDEX "coupons_code_unique" on "coupons" ("code");
+CREATE UNIQUE INDEX "orders_order_number_unique" on "orders" ("order_number");
+CREATE INDEX "orders_status_index" on "orders" ("status");
+CREATE INDEX "orders_payment_method_index" on "orders" ("payment_method");
+CREATE INDEX "orders_gateway_ref_index" on "orders" ("gateway_ref");
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('migrations',10);
+INSERT INTO "sqlite_sequence" VALUES('migrations',11);
 INSERT INTO "sqlite_sequence" VALUES('enquiries',2);
 INSERT INTO "sqlite_sequence" VALUES('academic_levels',6);
 INSERT INTO "sqlite_sequence" VALUES('semesters',24);
@@ -253,7 +273,7 @@ INSERT INTO "sqlite_sequence" VALUES('teachers',1);
 INSERT INTO "sqlite_sequence" VALUES('course_teacher',8);
 INSERT INTO "sqlite_sequence" VALUES('articles',2);
 INSERT INTO "sqlite_sequence" VALUES('faqs',6);
-INSERT INTO "sqlite_sequence" VALUES('settings',14);
+INSERT INTO "sqlite_sequence" VALUES('settings',23);
 INSERT INTO "sqlite_sequence" VALUES('programs',10);
 INSERT INTO "sqlite_sequence" VALUES('course_program',15);
 INSERT INTO "sqlite_sequence" VALUES('courses',8);

@@ -20,7 +20,7 @@ Online tuition for Bachelor and Master level students in Nepal
 Laravel 12 · PHP 8.3 · Blade · Tailwind CSS 4 · Alpine.js · Vite ·
 MySQL 8.
 
-## Status: Batch 4 complete (student accounts + enrolment) + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
+## Status: Batch 5 complete (Nepal payments) + Batch 4 student accounts + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
 
 Batch 0 real content was supplied from the academy's Facebook/YouTube
 channels and applied to branding, settings, teacher, courses, live
@@ -31,9 +31,9 @@ email, course fees, live-class timetable, teacher
 qualifications/experience, testimonials (none seeded). See
 `../arramedu/REAL-DATA-Aarem.md`. **The admin panel is a custom Blade
 admin** (owner decision, 2026-12-13) — not Filament. Student accounts
-and enrolment arrived in Batch 4 (below); payments (Batch 5) and the
-LMS player (Batch 6) are later batches and are intentionally not
-built yet.
+and enrolment arrived in Batch 4, Nepal payments (eSewa/Khalti/manual)
+in Batch 5 (below); the LMS player (Batch 6) is a later batch and is
+intentionally not built yet.
 
 ### Pivot: Bachelor/Master programs only (2026-12-13)
 Owner decision: remove the Class 1–12 / +2 school structure entirely.
@@ -130,6 +130,130 @@ MySQL and SQLite):
   verification-not-enforced, header/enrol buttons, meeting-link
   hiding. Full suite **45 tests, 441 assertions, all passing**.
   Next: **Batch 5** Nepal payments.
+
+### Batch 5: Nepal payments — eSewa / Khalti / manual (2026-12-13)
+
+Implemented to the official gateway docs (checked 2026-12-13):
+eSewa ePay v2 — <https://developer.esewa.com.np/pages/Epay>;
+Khalti ePayment (KPG-2) — <https://docs.khalti.com/khalti-epayment/>.
+**Credentials come only from env vars** (`config/payments.php`); admin
+shows configured/not-configured status only, never secret values. When
+a gateway is not configured its checkout option is shown disabled with
+an honest "Not configured yet" state.
+
+- **Orders/invoices**: `orders` table (human-readable
+  `AAR-YYYYMMDD-XXXXXX` number, user/course/enrolment/coupon links,
+  amount/discount/total in NPR, status
+  pending/pending_verification/paid/failed/cancelled/refunded, method
+  esewa/khalti/manual/free, gateway ref, receipt path, meta, paid_at).
+  Single-course orders. Printable invoice (browser print / save PDF)
+  at `/orders/{order}/invoice` for the owner or admin; payment history
+  at `/orders`.
+- **Coupons**: `coupons` table (unique code, percent/fixed, max uses,
+  used count, start/expiry, active, optional course restriction),
+  admin CRUD at `/admin/coupons`, applied at checkout with validation;
+  usage is counted **only when an order is paid**, exactly once.
+- **Checkout** `/courses/{course}/checkout` (students): from an
+  approved enrolment (Pay Now on dashboard/My Courses) or direct
+  Enrol & Pay. Courses with unpublished fees (price `null`) have **no
+  checkout** — they keep the enrolment-request + WhatsApp copy. Free
+  courses (price 0) enrol approved instantly. A 100% coupon unlocks
+  immediately. Already-paid students are not charged twice.
+- **eSewa ePay v2**: signed form POST (HMAC-SHA256, base64, over
+  `total_amount,transaction_uuid,product_code`) to
+  `rc-epay.esewa.com.np` (sandbox) / `epay.esewa.com.np` (production).
+  Success callback verifies the response signature **and** the
+  server-to-server status-check API (`rc.esewa.com.np` /
+  `esewa.com.np` `/api/epay/transaction/status/`) with amount match
+  before marking paid; failure URL carries the order number in the
+  path. Idempotent: replayed callbacks never double-approve or
+  double-count coupons.
+- **Khalti ePayment**: server-side `POST /epayment/initiate/` on
+  `dev.khalti.com` (sandbox) / `khalti.com` (production), amount in
+  **paisa**, `Authorization: Key <secret>`; payer redirected to
+  `payment_url`; return callback confirmed via `POST
+  /epayment/lookup/` with the stored `pidx` — only lookup status
+  `Completed` with matching `total_amount` marks paid. Idempotent.
+- **Manual payment**: bank/eSewa/Khalti wallet details from Admin >
+  Site Settings (blank placeholders until the academy fills them in;
+  manual checkout appears only then). Student uploads a receipt
+  (image/PDF, max 5 MB) to the **private** disk; order becomes
+  `pending_verification`; admin approves (marks paid + approves
+  enrolment) or rejects with a note. Receipts are downloadable only
+  by the owning student or an admin.
+- **Paid unlock**: one idempotent mark-paid path approves/creates the
+  enrolment; dashboard/My Courses show a Paid badge + invoice link.
+  Failed/cancelled orders can be retried (new order).
+- **Admin**: Orders section (search, status/method filters, detail,
+  manual verification queue with sidebar badge), Coupons CRUD,
+  dashboard revenue cards (today / month / total paid, receipts to
+  verify), settings toggles for each method. **Refunds are
+  record-only**: no gateway refund API is called — the academy
+  processes the money return with eSewa/Khalti/bank, then records it
+  here with a note (labelled honestly in the UI).
+- **Refund policy** `/refund-policy`: draft text, clearly marked
+  placeholder for the academy to confirm; linked in footer + checkout.
+- **Security**: callback signature/status/lookup verification,
+  amount + ownership checks, CSRF everywhere except the gateway GET
+  return callbacks (documented in `routes/web.php` — safety comes
+  from server-side verification + idempotent mark-paid), throttled
+  checkout/callbacks/receipt upload, no secrets in logs or views.
+
+#### Payment env vars
+
+```dotenv
+# eSewa ePay v2 — sandbox public test values from eSewa docs:
+ESEWA_ENV=sandbox            # sandbox | production
+ESEWA_PRODUCT_CODE=EPAYTEST  # sandbox only; production code from eSewa
+ESEWA_SECRET_KEY=8gBm/:&EnhH.1/q   # sandbox only; production secret from eSewa
+# Optional URL overrides: ESEWA_FORM_URL, ESEWA_STATUS_URL
+
+# Khalti ePayment — secret from test-admin.khalti.com (sandbox,
+# labelled "live_secret_key") or admin.khalti.com (production):
+KHALTI_ENV=sandbox           # sandbox | production
+KHALTI_SECRET_KEY=
+# Optional URL override: KHALTI_BASE_URL
+```
+
+Sandbox test flow: set the eSewa sandbox values above, price a course
+in admin, checkout as a student and pay on eSewa's sandbox with test
+ID `9711111111`, password `Nepal@123`, token `123456`. For Khalti,
+create a sandbox merchant at test-admin.khalti.com (login OTP
+`987654`), copy its `live_secret_key` into `KHALTI_SECRET_KEY`, and
+pay with test Khalti ID `9800000000`–`9800000005`, MPIN `1111`, OTP
+`987654`. Manual: fill bank/wallet details in Admin > Site Settings,
+checkout with Manual, upload any receipt image, approve it in
+Admin > Orders.
+
+Merchant accounts + go-live checklist:
+1. eSewa: apply for a merchant account, complete KYC/agreement, get
+   production product code + secret key; set `ESEWA_ENV=production`
+   and the production values in server/Vercel env (never in git).
+2. Khalti: register at admin.khalti.com, complete KYC (new accounts
+   may have a low per-transaction cap until KYC is approved), copy the
+   production `live_secret_key`; set `KHALTI_ENV=production`.
+3. Set real course fees in Admin > Courses (checkout only appears for
+   priced courses) and real bank/wallet details for manual payments.
+4. Confirm the refund policy text and replace the draft.
+5. Use the permanent database (Neon/external) — on the temporary
+   Vercel SQLite fallback, orders/accounts/receipts reset on cold
+   start and uploaded receipts do not persist.
+6. Test one small real transaction per gateway and verify order,
+   enrolment approval, invoice and admin revenue before promoting.
+
+- **Vercel fallback**: `database/vercel-seed.sql` regenerated with the
+  Batch 5 schema (orders/coupons tables, payment settings placeholders;
+  no user/order/coupon data).
+- Tests: 11 new (`PaymentsTest`) — coupon math/validation/expiry,
+  unpriced blocked, free instant, not-configured state, manual order
+  with coupon, eSewa signature + callback + status check (Http::fake)
+  + idempotent replay, forged signature/status mismatch rejected,
+  Khalti initiate (paisa) + lookup + idempotent return, amount
+  mismatch rejected, manual receipt upload + admin approve/reject,
+  order/receipt authorization 403s, admin refund record, paid badges,
+  coupon CRUD + revenue cards. Full suite **56 tests, 536 assertions,
+  all passing**. Next: **Batch 6** LMS recorded lessons.
+
 
 ### Batch 3: what was added
 - **Every public page now reads from the database** — homepage (levels,

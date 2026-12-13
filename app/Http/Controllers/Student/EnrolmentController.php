@@ -43,11 +43,14 @@ class EnrolmentController extends Controller
                 return $existing;
             }
 
+            $isFree = $course->effective_price !== null && (float) $course->effective_price <= 0;
+
             return Enrolment::create([
                 'user_id' => $user->id,
                 'course_id' => $course->id,
-                'status' => 'pending',
+                'status' => $isFree ? 'approved' : 'pending',
                 'requested_at' => now(),
+                'reviewed_at' => $isFree ? now() : null,
             ]);
         });
 
@@ -56,8 +59,15 @@ class EnrolmentController extends Controller
                 ->with('success', 'You already have a '.$enrolment->status.' enrolment for "'.$course->title.'".');
         }
 
+        if ($enrolment->status === 'approved') {
+            return redirect()->route('my-courses')
+                ->with('success', 'You are enrolled in "'.$course->title.'" — this course is free.');
+        }
+
         return redirect()->route('dashboard')
-            ->with('success', 'Enrolment requested for "'.$course->title.'". The academy will confirm fees and payment details with you on WhatsApp — no payment is taken online yet.');
+            ->with('success', $course->effective_price === null
+                ? 'Enrolment requested for "'.$course->title.'". Fees are to be announced — the academy will confirm on WhatsApp.'
+                : 'Enrolment requested for "'.$course->title.'". Complete payment from checkout to confirm your seat, or the academy will guide you on WhatsApp.');
     }
 
     /** Student cancels their own pending request. */

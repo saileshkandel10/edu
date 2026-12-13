@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\LiveClass;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -44,7 +45,11 @@ class DashboardController extends Controller
             ->with(['course:id,title,slug', 'teacher:id,name'])
             ->upcomingOrder()->take(6)->get();
 
-        return view('student.dashboard', compact('user', 'enrolments', 'notices', 'recommended', 'liveClasses'));
+        // Paid orders by course (Paid badge + invoice links, Batch 5).
+        $paidOrders = Order::where('user_id', $user->id)->where('status', 'paid')
+            ->latest('paid_at')->get()->unique('course_id')->keyBy('course_id');
+
+        return view('student.dashboard', compact('user', 'enrolments', 'notices', 'recommended', 'liveClasses', 'paidOrders'));
     }
 
     public function myCourses(Request $request): View
@@ -62,6 +67,9 @@ class DashboardController extends Controller
             ->upcomingOrder()->get()
             ->groupBy('course_id');
 
-        return view('student.my-courses', compact('user', 'enrolments', 'liveClasses'));
+        $paidOrders = Order::where('user_id', $user->id)->where('status', 'paid')
+            ->latest('paid_at')->get()->unique('course_id')->keyBy('course_id');
+
+        return view('student.my-courses', compact('user', 'enrolments', 'liveClasses', 'paidOrders'));
     }
 }

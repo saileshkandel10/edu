@@ -414,6 +414,11 @@ class PageController extends Controller
         return view('pages.legal', ['title' => 'Terms and Conditions']);
     }
 
+    public function refundPolicy(): View
+    {
+        return view('pages.refund-policy');
+    }
+
     public function sitemap()
     {
         $urls = ['/', '/courses', '/teachers', '/study-materials', '/blog', '/about', '/contact', '/faq'];

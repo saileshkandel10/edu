@@ -31,6 +31,7 @@ class Course extends Model
     public function liveClasses() { return $this->hasMany(LiveClass::class); }
     public function enquiries() { return $this->hasMany(Enquiry::class); }
     public function enrolments() { return $this->hasMany(Enrolment::class); }
+    public function orders() { return $this->hasMany(Order::class); }
 
     /** Program names for chips, e.g. "BBA / BBM / BIM" (relation must be loaded). */
     public function getProgramLabelAttribute(): ?string

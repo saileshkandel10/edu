@@ -159,7 +159,7 @@ class StudentAccountsTest extends TestCase
 
         $this->actingAs($student)->get('/courses/'.$course->id.'/enrol')
             ->assertOk()->assertSee('Request Enrolment')
-            ->assertSee('No payment is taken online yet');
+            ->assertSee('Fees for this course are to be announced'); // Batch 5 copy for unpriced courses
 
         $this->actingAs($student)->post('/courses/'.$course->id.'/enrol')
             ->assertRedirect(route('dashboard'));

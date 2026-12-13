@@ -17,7 +17,9 @@ use App\Http\Controllers\Admin\StudyMaterialController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\EnrolmentController as AdminEnrolmentController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
@@ -25,7 +27,10 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\EnquiryController as PublicEnquiryController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PaymentCallbackController;
+use App\Http\Controllers\Student\CheckoutController as StudentCheckoutController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
+use App\Http\Controllers\Student\OrderController as StudentOrderController;
 use App\Http\Controllers\Student\EnrolmentController as StudentEnrolmentController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use Illuminate\Support\Facades\Route;
@@ -37,7 +42,7 @@ use Illuminate\Support\Facades\Route;
 | All public content comes from the database, managed in the custom Blade
 | admin below (/admin/*). Structure (pivot 2026-12-13): Bachelor/Master
 | degree levels, programs (BBA/BBM/BIM/BBS/MBA/MBS) and semesters.
-| Student accounts + enrolment arrived in Batch 4; payments/LMS in Batches 5-7.
+| Student accounts + enrolment arrived in Batch 4; Nepal payments in Batch 5; LMS in Batches 6-7.
 */
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -72,8 +77,8 @@ Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 |--------------------------------------------------------------------------
 | Registration/login, password reset, email verification (implemented
 | but not enforced until real SMTP is configured), student dashboard,
-| profile and enrolment requests. No online payment yet (Batch 5):
-| the academy confirms fees/payment on WhatsApp after approving.
+| profile and enrolment requests. Batch 5 adds checkout (eSewa/Khalti/
+| manual) for priced courses; unpriced courses keep the WhatsApp path.
 */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -101,6 +106,31 @@ Route::middleware(['auth', 'student'])->group(function () {
     Route::post('/courses/{course}/enrol', [StudentEnrolmentController::class, 'store'])
         ->middleware('throttle:10,1')->name('enrol.store');
     Route::patch('/enrolments/{enrolment}/cancel', [StudentEnrolmentController::class, 'cancel'])->name('enrolments.cancel');
+
+    // Batch 5 — checkout, orders/invoices, manual receipts.
+    Route::get('/courses/{course}/checkout', [StudentCheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/courses/{course}/checkout', [StudentCheckoutController::class, 'store'])
+        ->middleware('throttle:10,1')->name('checkout.store');
+    Route::get('/orders', [StudentOrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders/{order}/receipt', [StudentOrderController::class, 'uploadReceipt'])
+        ->middleware('throttle:10,1')->name('orders.receipt.upload');
+});
+
+// Order detail/invoice/receipt: owning student or admin (checked in
+// the controller), so these sit under plain auth, not student-only.
+Route::middleware('auth')->group(function () {
+    Route::get('/orders/{order}', [StudentOrderController::class, 'show'])->name('orders.show');
+    Route::get('/orders/{order}/invoice', [StudentOrderController::class, 'invoice'])->name('orders.invoice');
+    Route::get('/orders/{order}/receipt', [StudentOrderController::class, 'receipt'])->name('orders.receipt');
+});
+
+// Batch 5 — gateway return callbacks. GET redirects from eSewa/Khalti,
+// so no CSRF token exists; safety is signature/status/lookup
+// verification server-side + idempotent mark-paid (see controller).
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('/payments/esewa/success', [PaymentCallbackController::class, 'esewaSuccess'])->name('payments.esewa.success');
+    Route::get('/payments/esewa/failure/{orderNumber}', [PaymentCallbackController::class, 'esewaFailure'])->name('payments.esewa.failure');
+    Route::get('/payments/khalti/return', [PaymentCallbackController::class, 'khaltiReturn'])->name('payments.khalti.return');
 });
 
 Route::middleware('auth')->group(function () {
@@ -114,6 +144,7 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
+Route::get('/refund-policy', [PageController::class, 'refundPolicy'])->name('refund-policy');
 
 Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
 
@@ -167,6 +198,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/enrolments', [AdminEnrolmentController::class, 'index'])->name('enrolments.index');
         Route::get('/enrolments/{enrolment}', [AdminEnrolmentController::class, 'show'])->name('enrolments.show');
         Route::patch('/enrolments/{enrolment}/review', [AdminEnrolmentController::class, 'review'])->name('enrolments.review');
+        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::patch('/orders/{order}/verify', [AdminOrderController::class, 'verify'])->name('orders.verify');
+        Route::patch('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->name('orders.refund');
+        Route::resource('coupons', AdminCouponController::class)->except('show');
+
         Route::get('/students', [AdminStudentController::class, 'index'])->name('students.index');
         Route::get('/students/{student}', [AdminStudentController::class, 'show'])->name('students.show');
 
