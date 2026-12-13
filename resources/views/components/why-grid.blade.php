@@ -6,7 +6,7 @@
         ['🔴', 'Live Classes Till Board Exam', 'Online tuition classes continue until your board examination.'],
         ['▶️', 'Recorded Lectures', 'Free recorded lecture series on our YouTube channel to revise anytime.'],
         ['📚', 'Study Material & Old Questions', 'Study material, course book support and "Old is Gold" questions with solutions.'],
-        ['🎓', 'Bachelor & Master Focus', 'BBA, BBM, BIM, BBS, MBA and MBS students of TU, PU and Pokhara University.'],
+        ['🎓', 'Class 8 to Master', 'Class 8–12 (SEE & +2) plus BBA, BBM, BIM, BBS, MBA and MBS students of TU, PU and Pokhara University.'],
     ] as [$icon, $title, $desc])
         <div class="card card-hover p-6">
             <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-2xl" aria-hidden="true">{{ $icon }}</span>

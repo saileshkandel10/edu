@@ -181,7 +181,7 @@
                             </div>
                         @empty
                             <x-empty-state icon="graduation-cap" title="No enrolments yet"
-                                           desc="You have not requested enrolment yet. Browse Bachelor & Master courses and start learning.">
+                                           desc="You have not requested enrolment yet. Browse Class 8–12 (SEE & +2), Bachelor & Master courses and start learning.">
                                 <a href="{{ route('courses.index') }}" class="btn mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-white hover:bg-primary-dark">
                                     <x-icon name="search" class="h-4 w-4" /> Browse Courses</a>
                             </x-empty-state>

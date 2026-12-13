@@ -8,8 +8,8 @@ use Tests\TestCase;
 
 /**
  * Public frontend pages render from the database, seeded here with the
- * real Aarem content. Structure is Bachelor/Master only (pivot
- * 2026-12-13): degree levels, programs and semesters.
+ * real Aarem content. Structure: Class 8-12 (Secondary/SEE, Higher
+ * Secondary/+2) alongside Bachelor/Master degree programs.
  */
 class PublicPagesTest extends TestCase
 {
@@ -25,26 +25,25 @@ class PublicPagesTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('BACHELOR &amp; MASTER BATCHES', false)
+            ->assertSee('CLASS 8 TO MASTER BATCHES', false)
             ->assertSee('Admissions Open!')
             ->assertSee("Nepal's Trusted &amp; Affordable Online Academy for", false)
             ->assertSee('images/logo.svg')
             ->assertSee('images/logo-white.svg')
             ->assertSee('images/favicon.svg')
-            ->assertSee('Bachelor & Master Online Tuition')
+            ->assertSee('Class 8 to Master Online Tuition')
             ->assertSee('Choose Your Program')
             ->assertSee('Explore Our Popular Courses')
             ->assertSee('Featured & Upcoming Classes')
             ->assertSee('Schedule to be announced')
             ->assertSee('Frequently Asked Questions')
-            // No school structure remains anywhere on the homepage.
-            ->assertDontSee('Class 1')
-            ->assertDontSee('SEE')
-            ->assertDontSee('+2')
+            // Class 8-12 (SEE & +2) sits alongside Bachelor/Master;
+            // no Class 1-7 structure.
+            ->assertSee('Class 10 (SEE)')
+            ->assertSee('Class 12 (+2)')
+            ->assertSee('Social Studies')
             ->assertDontSee('Primary Level')
-            ->assertDontSee('Higher Secondary')
-            ->assertDontSee('Social Studies')
-            ->assertDontSee('Optional Mathematics');
+            ->assertDontSee('Class 5');
     }
 
     public function test_public_pages_return_200(): void
@@ -52,8 +51,17 @@ class PublicPagesTest extends TestCase
         $pages = [
             '/courses',
             '/courses/derivative-finance-bba-8th-semester',
+            '/levels/secondary',
+            '/levels/higher-secondary',
             '/levels/bachelor',
             '/levels/master',
+            '/programs/class-8',
+            '/programs/class-9',
+            '/programs/class-10',
+            '/programs/class-11',
+            '/programs/class-12',
+            '/courses/class-10-see-online-tuition',
+            '/courses/class-12-online-tuition',
             '/programs/bba',
             '/programs/bbm',
             '/programs/bim',
@@ -99,10 +107,11 @@ class PublicPagesTest extends TestCase
 
     public function test_legacy_school_urls_redirect(): void
     {
-        // Old Class 1-12 / +2 URLs 301 to the catalogue; new slugs that
-        // happen to be requested under the old prefixes go to their pages.
+        // Retired slugs 301 to the catalogue; current level/program
+        // slugs under the old prefixes go to their pages.
         $this->get('/classes/primary')->assertRedirect('/courses')->assertStatus(301);
-        $this->get('/classes/higher-secondary')->assertRedirect('/courses')->assertStatus(301);
+        $this->get('/classes/higher-secondary')->assertRedirect('/levels/higher-secondary')->assertStatus(301);
+        $this->get('/classes/secondary')->assertRedirect('/levels/secondary')->assertStatus(301);
         $this->get('/streams/science')->assertRedirect('/courses')->assertStatus(301);
         $this->get('/streams/management')->assertRedirect('/courses')->assertStatus(301);
         $this->get('/classes/bachelor')->assertRedirect('/levels/bachelor')->assertStatus(301);

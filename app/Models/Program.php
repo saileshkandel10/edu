@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Degree program (BBA, BBM, BIM, BBS, MBA, MBS) belonging to a degree
- * level. Replaces the old +2 stream concept in the 2026-12-13 pivot.
+ * Program belonging to an academic level: Class 8-12 (Secondary/SEE,
+ * Higher Secondary/+2) or a degree program (BBA, BBM, BIM, BBS, MBA,
+ * MBS). School programs have no semesters and no university.
  */
 class Program extends Model
 {
@@ -24,6 +25,12 @@ class Program extends Model
     }
 
     public function academicLevel() { return $this->belongsTo(AcademicLevel::class); }
+
+    /** Class 8-12 program (no semester / university applies). */
+    public function isSchool(): bool
+    {
+        return in_array($this->academicLevel?->slug, ['secondary', 'higher-secondary'], true);
+    }
     public function subjects() { return $this->belongsToMany(Subject::class, 'program_subject')->withTimestamps(); }
     public function courses() { return $this->belongsToMany(Course::class, 'course_program')->withTimestamps(); }
 }

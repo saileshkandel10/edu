@@ -11,8 +11,8 @@ class AcademicLevelController extends CrudController
         return [
             'model' => AcademicLevel::class,
             'route' => 'admin.levels',
-            'singular' => 'Degree Level',
-            'plural' => 'Degree Levels',
+            'singular' => 'Academic Level',
+            'plural' => 'Academic Levels',
             'slug_from' => 'name',
             'search' => ['name', 'slug'],
             'columns' => [

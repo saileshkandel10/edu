@@ -6,8 +6,8 @@
                 <span class="font-heading text-[20px] font-bold">Aarem <span class="text-accent">Online Educational Academy</span></span>
             </div>
             <p class="mt-4 text-[15px] leading-relaxed text-white/75">
-                Online tuition for Bachelor and Master level students in Nepal — BBA, BBM, BIM,
-                BBS, MBA and MBS. Learn Smart. Achieve More. <span lang="ne">सिकाइ सजिलो, भविष्य उज्ज्वल।</span>
+                Online tuition for Class 8–12 (SEE &amp; +2), Bachelor and Master level students
+                in Nepal — BBA, BBM, BIM, BBS, MBA and MBS. Learn Smart. Achieve More. <span lang="ne">सिकाइ सजिलो, भविष्य उज्ज्वल।</span>
             </p>
             @php $socials = array_filter(['Facebook' => $siteSettings['social_facebook'] ?? '', 'Instagram' => $siteSettings['social_instagram'] ?? '', 'YouTube' => $siteSettings['social_youtube'] ?? '', 'TikTok' => $siteSettings['social_tiktok'] ?? '']); @endphp
             @if ($socials)
@@ -32,14 +32,18 @@
         </nav>
         <nav aria-label="Programs">
             <h3 class="h-card !text-white">Programs</h3>
-            <ul class="mt-4 space-y-2.5 text-[15px]">
+            <div class="mt-4 space-y-3 text-[15px]">
                 @foreach ($navLevels as $level)
-                    <li><a class="text-white/80 hover:text-white" href="{{ route('levels.show', $level->slug) }}">{{ $level->name }} Courses</a></li>
+                    <div>
+                        <a class="font-semibold text-white hover:text-accent" href="{{ route('levels.show', $level->slug) }}">{{ $level->name }}</a>
+                        <p class="mt-1 leading-relaxed text-white/70">
+                            @foreach ($navPrograms->where('academic_level_id', $level->id) as $program)
+                                <a class="hover:text-white" href="{{ route('programs.show', $program->slug) }}">{{ $program->name }}</a>@if (! $loop->last) · @endif
+                            @endforeach
+                        </p>
+                    </div>
                 @endforeach
-                @foreach ($navPrograms as $program)
-                    <li><a class="text-white/80 hover:text-white" href="{{ route('programs.show', $program->slug) }}">{{ $program->name }} Online Tuition</a></li>
-                @endforeach
-            </ul>
+            </div>
         </nav>
         <div>
             <h3 class="h-card !text-white">Contact</h3>

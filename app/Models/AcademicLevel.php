@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-/** Degree level: Bachelor or Master (pivot 2026-12-13). */
+/** Academic level: Secondary, Higher Secondary (+2), Bachelor or Master. */
 class AcademicLevel extends Model
 {
     use HasFactory;

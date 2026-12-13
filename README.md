@@ -878,3 +878,19 @@ See `../arramedu/BATCH-PLAN.md`: Batch 2 MySQL + custom Blade admin,
   No CSS/JS changed, so `public/build` is unchanged (no npm build
   needed). MySQL still untested locally (SQLite only; renames and
   foreign keys are MySQL-compatible); visual screenshot QA pending.
+
+## Class 8–12 added (2026-12-13)
+
+At the academy's direction, Class 8, 9, 10 (SEE), 11 and 12 (+2) now
+sit alongside Bachelor/Master: levels `secondary` and
+`higher-secondary` (no semesters), programs `class-8` … `class-12`
+(`/programs/class-10` etc.), standard Nepal-curriculum school
+subjects (admin-editable), and one online-tuition course per class
+(price null = "to be announced"; no teacher assigned until the
+academy sets one in admin — Ram Khadka remains the Bachelor/Master
+lecturer). School students register without semester/university;
+degree students still require both. Homepage hero/slider, header and
+footer program groups, catalogue filters, sitemap and SEO copy cover
+Class 8 to Master; programs stat is 11. `database/vercel-seed.sql`
+regenerated (zero user data, no meeting links). PHPUnit: **108
+tests, 994 assertions, all passing**.

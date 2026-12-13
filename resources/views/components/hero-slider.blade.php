@@ -5,12 +5,21 @@
     $slides = [
         [
             'pill' => 'Admissions Open!',
-            'headline' => 'BACHELOR & MASTER BATCHES',
-            'outline' => 'FOR BBA, BBM, BIM, BBS, MBA & MBS STUDENTS',
+            'headline' => 'CLASS 8 TO MASTER BATCHES',
+            'outline' => 'CLASS 8–12 (+2) · BBA · BBM · BIM · BBS · MBA · MBS',
             'cta' => 'Tap to Explore!',
             'url' => route('courses.index'),
             'panel' => 'from-primary-dark via-primary to-secondary',
             'icon' => 'graduation-cap',
+        ],
+        [
+            'pill' => 'SEE & +2',
+            'headline' => 'CLASS 8, 9, 10, 11 & 12 TUITION',
+            'outline' => 'LIVE + RECORDED · STUDY MATERIAL · OLD IS GOLD',
+            'cta' => 'View SEE & +2!',
+            'url' => route('programs.show', 'class-10'),
+            'panel' => 'from-accent via-primary to-primary-dark',
+            'icon' => 'target',
         ],
         [
             'pill' => 'Featured Course',

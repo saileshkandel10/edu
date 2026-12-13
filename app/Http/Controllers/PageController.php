@@ -24,9 +24,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Public pages. All content comes from the database (managed in the
  * custom Blade admin); only published/active records are shown.
- * Structure (pivot 2026-12-13): Bachelor/Master degree levels,
- * programs (BBA/BBM/BIM/BBS/MBA/MBS) and semesters — no school
- * structure. Lesson video URLs, lesson notes and live-class meeting
+ * Structure: Class 8-12 (Secondary/SEE, Higher Secondary/+2)
+ * alongside Bachelor/Master degree programs and semesters. Lesson
+ * video URLs, lesson notes and live-class meeting
  * links are private and never selected for public pages.
  */
 class PageController extends Controller
@@ -56,7 +56,7 @@ class PageController extends Controller
 
         $courses = Course::published()->where('featured', true)
             ->with(self::COURSE_CARD_RELATIONS)
-            ->orderBy('sort_order')->orderBy('id')->take(8)->get()
+            ->orderBy('sort_order')->orderBy('id')->take(12)->get()
             ->each(function (Course $course) use ($levelSlugById) {
                 // A course may serve both levels (academic_level_id null);
                 // derive its level slugs from its programs for filtering.
@@ -207,7 +207,7 @@ class PageController extends Controller
         return view('pages.course', compact('course', 'related'));
     }
 
-    /** Degree level page: /levels/bachelor, /levels/master */
+    /** Level page: /levels/secondary, /levels/higher-secondary, /levels/bachelor, /levels/master */
     public function level(string $level): View
     {
         $item = AcademicLevel::published()->where('slug', $level)->firstOrFail();
@@ -229,7 +229,7 @@ class PageController extends Controller
         ]);
     }
 
-    /** Program page: /programs/bba, /programs/mbs, ... */
+    /** Program page: /programs/class-10, /programs/bba, /programs/mbs, ... */
     public function program(string $program): View
     {
         $item = Program::published()->where('slug', $program)
@@ -254,9 +254,9 @@ class PageController extends Controller
     }
 
     /**
-     * Pre-pivot URL redirects (301): /classes/{level} and
-     * /streams/{stream} no longer exist. Bachelor/Master and program
-     * slugs go to their new pages; old school slugs go to the catalogue.
+     * Legacy URL redirects (301): /classes/{level} and
+     * /streams/{stream}. Current level/program slugs go to their
+     * pages; retired slugs (primary, science, ...) go to the catalogue.
      */
     public function legacyLevel(string $level): RedirectResponse
     {

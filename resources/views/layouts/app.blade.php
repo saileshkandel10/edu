@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Aarem Online Educational Academy — Learn Smart. Achieve More.')</title>
-    <meta name="description" content="@yield('meta_description', 'Aarem Online Educational Academy: online tuition for Bachelor and Master level students (BBA, BBM, BIM, BBS, MBA, MBS) in Nepal — live classes till board exam, recorded lectures, study material and old question solutions by lecturer Ram Khadka. Learn Smart. Achieve More.')">
+    <meta name="description" content="@yield('meta_description', 'Aarem Online Educational Academy: online tuition for Class 8–12 (SEE & +2), Bachelor and Master level students (BBA, BBM, BIM, BBS, MBA, MBS) in Nepal — live classes till board exam, recorded lectures, study material and old question solutions by lecturer Ram Khadka. Learn Smart. Achieve More.')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta property="og:site_name" content="Aarem Online Educational Academy">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('title', 'Aarem Online Educational Academy — Learn Smart. Achieve More.')">
-    <meta property="og:description" content="@yield('meta_description', 'Online tuition for BBA, BBM, BIM, MBA and MBS students in Nepal. Learn Smart. Achieve More.')">
+    <meta property="og:description" content="@yield('meta_description', 'Online tuition for Class 8–12 (SEE & +2), BBA, BBM, BIM, MBA and MBS students in Nepal. Learn Smart. Achieve More.')">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta property="og:image" content="@yield('og_image', asset('images/hero-teacher.svg'))">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="@yield('title', 'Aarem Online Educational Academy — Learn Smart. Achieve More.')">
-    <meta name="twitter:description" content="@yield('meta_description', 'Online tuition for BBA, BBM, BIM, MBA and MBS students in Nepal. Learn Smart. Achieve More.')">
+    <meta name="twitter:description" content="@yield('meta_description', 'Online tuition for Class 8–12 (SEE & +2), BBA, BBM, BIM, MBA and MBS students in Nepal. Learn Smart. Achieve More.')">
     <meta name="twitter:image" content="@yield('og_image', asset('images/hero-teacher.svg'))">
     <meta name="theme-color" content="#5A4BDA">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">

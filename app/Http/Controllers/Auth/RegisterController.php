@@ -29,12 +29,12 @@ class RegisterController extends Controller
                 ->with('success', 'Welcome to Aarem! Your student account is ready.');
         }
 
-        $validated = $request->validate([
+        $validated = StudentProfile::normalize($request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
             ...StudentProfile::rules(),
-        ]);
+        ]));
 
         $user = User::create([
             ...$validated,

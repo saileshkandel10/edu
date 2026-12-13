@@ -22,7 +22,7 @@
         ['Live Classes', 'admin.live-classes.index', 'radio'],
         ['Class Timetable', 'admin.live-classes.timetable', 'calendar'],
         ['Teachers', 'admin.teachers.index', 'user'],
-        ['Degree Levels', 'admin.levels.index', 'award'],
+        ['Academic Levels', 'admin.levels.index', 'award'],
         ['Programs', 'admin.programs.index', 'target'],
         ['Semesters', 'admin.semesters.index', 'list'],
         ['Subjects', 'admin.subjects.index', 'shapes'],
@@ -125,7 +125,7 @@
         </main>
 
         <footer class="border-t border-line bg-white px-6 py-4">
-            <p class="caption text-muted">Aarem custom Blade admin · Bachelor/Master programs · Meeting links are private and never shown publicly.</p>
+            <p class="caption text-muted">Aarem custom Blade admin · Class 8–12, Bachelor/Master programs · Meeting links are private and never shown publicly.</p>
         </footer>
     </div>
 </div>

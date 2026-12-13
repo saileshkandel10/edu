@@ -5,11 +5,11 @@
     <div class="wrap max-w-lg">
         <div class="card p-7">
             <h1 class="h-sub text-center">Start Learning With Aarem</h1>
-            <p class="caption mt-2 text-center text-muted">Create your student account for Bachelor / Master programs (BBA, BBM, BIM, BBS, MBA, MBS).</p>
+            <p class="caption mt-2 text-center text-muted">Create your student account for Class 8–12 (SEE & +2) or Bachelor / Master programs (BBA, BBM, BIM, BBS, MBA, MBS).</p>
             <form class="mt-6 space-y-4" method="POST" action="{{ route('register.store') }}"
-                  x-data="{ program: '{{ old('program_id') }}', maxSemester: 8,
-                            programs: @js($programs->map(fn ($p) => ['id' => $p->id, 'max' => $p->academicLevel?->slug === 'master' ? 4 : 8])->values()),
-                            sync() { const p = this.programs.find(p => String(p.id) === String(this.program)); this.maxSemester = p ? p.max : 8; } }"
+                  x-data="{ program: '{{ old('program_id') }}', maxSemester: 8, school: false,
+                            programs: @js($programs->map(fn ($p) => ['id' => $p->id, 'max' => $p->isSchool() ? 0 : ($p->academicLevel?->slug === 'master' ? 4 : 8), 'school' => $p->isSchool()])->values()),
+                            sync() { const p = this.programs.find(p => String(p.id) === String(this.program)); this.maxSemester = p ? p.max : 8; this.school = p ? p.school : false; } }"
                   x-init="sync()">
                 @csrf
                 {{-- Honeypot: hidden from real visitors --}}
@@ -27,15 +27,19 @@
                     <div><label class="label" for="r-program">Program</label>
                         <select id="r-program" name="program_id" class="input" required x-model="program" @change="sync()">
                             <option value="">Select program</option>
-                            @foreach ($programs as $program)
-                                <option value="{{ $program->id }}" @selected(old('program_id') == $program->id)>{{ $program->name }} ({{ $program->academicLevel?->name }})</option>
+                            @foreach ($programs->groupBy(fn ($p) => $p->academicLevel?->name ?? 'Programs') as $levelName => $group)
+                                <optgroup label="{{ $levelName }}">
+                                    @foreach ($group as $program)
+                                        <option value="{{ $program->id }}" @selected(old('program_id') == $program->id)>{{ $program->name }}</option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
                         @error('program_id')<p class="caption mt-1 font-medium text-red-700">{{ $message }}</p>@enderror</div>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-4 sm:grid-cols-2" x-show="!school" x-cloak>
                     <div><label class="label" for="r-semester">Semester</label>
-                        <select id="r-semester" name="semester_number" class="input" required>
+                        <select id="r-semester" name="semester_number" class="input" :required="!school" :disabled="school">
                             <option value="">Select semester</option>
                             @for ($i = 1; $i <= 8; $i++)
                                 <option value="{{ $i }}" x-show="{{ $i }} <= maxSemester" @selected(old('semester_number') == $i)>{{ \App\Models\Semester::ordinalName($i) }}</option>
@@ -43,7 +47,7 @@
                         </select>
                         @error('semester_number')<p class="caption mt-1 font-medium text-red-700">{{ $message }}</p>@enderror</div>
                     <div><label class="label" for="r-university">University</label>
-                        <select id="r-university" name="university" class="input" required>
+                        <select id="r-university" name="university" class="input" :required="!school" :disabled="school">
                             <option value="">Select university</option>
                             @foreach ($universities as $university)
                                 <option value="{{ $university }}" @selected(old('university') === $university)>{{ $university }}</option>

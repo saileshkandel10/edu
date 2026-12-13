@@ -24,10 +24,10 @@ class ProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $validated = StudentProfile::normalize($request->validate([
             'name' => ['required', 'string', 'max:100'],
             ...StudentProfile::rules(),
-        ]);
+        ]));
 
         $request->user()->update($validated);
 

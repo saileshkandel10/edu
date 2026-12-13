@@ -34,7 +34,7 @@
                 </div>
             </div>
 
-            {{-- Programs dropdown (grouped Bachelor / Master) --}}
+            {{-- Programs dropdown (grouped by level: School & +2 / Bachelor / Master) --}}
             <div class="relative" @mouseenter="openMenu = 'programs'" @mouseleave="openMenu = null">
                 <button type="button" class="nav-link flex items-center gap-1 rounded-lg px-3 py-2 text-heading hover:bg-canvas hover:text-primary"
                         :aria-expanded="openMenu === 'programs'" aria-haspopup="true"

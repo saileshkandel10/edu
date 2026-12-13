@@ -26,10 +26,11 @@ use Illuminate\Support\Str;
  * REAL published data (see REAL-DATA-Aarem.md). Fees, timetable, email
  * and teacher qualifications remain unpublished placeholders; no
  * testimonials are seeded.
- * Pivot (2026-12-13): structure is Bachelor/Master only — degree
- * levels, programs (BBA/BBM/BIM/BBS/MBA/MBS) and semesters. Re-running
- * on an existing database removes the old Class 1-12 / +2 school rows
- * (levels, semesters, programs, subjects) and Batch 1 demo rows.
+ * Structure: Class 8-12 (Secondary/SEE + Higher Secondary/+2, added
+ * 2026-12-13) alongside Bachelor/Master degree programs and
+ * semesters. Re-running on an existing database removes pre-pivot
+ * Class 1-7 rows, old +2 stream rows and Batch 1 demo rows, but
+ * keeps the Class 8-12 structure.
  * Idempotent: safe to re-run (updateOrCreate on slug/key, sync pivots).
  */
 class DemoContentSeeder extends Seeder
@@ -38,7 +39,8 @@ class DemoContentSeeder extends Seeder
     {
         $this->removeSchoolStructure();
 
-        // Degree levels (Bachelor / Master) + their semesters
+        // Levels (Secondary, Higher Secondary, Bachelor, Master);
+        // semesters only for degree levels (school levels have none)
         $levels = [];
         $semesters = []; // "bachelor-8" => Semester
         foreach (DemoData::levels() as $i => $level) {
@@ -69,7 +71,7 @@ class DemoContentSeeder extends Seeder
             }
         }
 
-        // Programs (BBA/BBM/BIM/BBS under Bachelor, MBA/MBS under Master)
+        // Programs (Class 8-12, BBA/BBM/BIM/BBS, MBA/MBS)
         $programs = [];
         foreach (DemoData::programs() as $i => $program) {
             $programs[$program['slug']] = Program::updateOrCreate(
@@ -85,7 +87,7 @@ class DemoContentSeeder extends Seeder
             );
         }
 
-        // University subjects + program pivots
+        // School + university subjects + program pivots
         $subjects = [];
         foreach (DemoData::subjects() as $i => $subject) {
             $model = Subject::updateOrCreate(
@@ -139,7 +141,7 @@ class DemoContentSeeder extends Seeder
                 [
                     'academic_level_id' => $course['level'] ? $levels[$course['level']]->id : null,
                     'semester_id' => $semester?->id,
-                    'subject_id' => $subjects[$course['subject']]->id ?? null,
+                    'subject_id' => $course['subject'] ? ($subjects[$course['subject']]->id ?? null) : null,
                     'title' => $course['title'],
                     'subtitle' => $course['subtitle'] ?? null,
                     'description' => $course['desc'],
@@ -149,7 +151,7 @@ class DemoContentSeeder extends Seeder
                     'thumbnail' => $course['image'],
                     'lessons_count' => null,
                     'duration_text' => null,
-                    'featured' => true,
+                    'featured' => $course['featured'] ?? true,
                     'sort_order' => $i + 1,
                     'status' => 'published',
                 ]
@@ -161,9 +163,13 @@ class DemoContentSeeder extends Seeder
                 ->filter()->all();
             $model->programs()->sync($programIds);
 
-            // All real courses are taught by Ram Khadka.
-            if ($teachers) {
+            // Degree courses are taught by Ram Khadka. School courses
+            // stay teacher-less ("Teacher to be announced") until the
+            // academy assigns a teacher in admin.
+            if (! empty($course['teacher']) && $teachers) {
                 $model->teachers()->syncWithoutDetaching([$teachers[0]->id]);
+            } elseif (empty($course['teacher'])) {
+                $model->teachers()->sync([]);
             }
 
             // No invented syllabus: chapters/lessons are added in admin
@@ -176,7 +182,7 @@ class DemoContentSeeder extends Seeder
                 ['title' => $item['title'], 'featured' => true],
                 [
                     'course_id' => $courses[$item['slug']]->id ?? null,
-                    'teacher_id' => $teachers[0]->id ?? null,
+                    'teacher_id' => array_key_exists('teacher', $item) && $item['teacher'] === null ? null : ($teachers[0]->id ?? null),
                     'program_id' => $item['program'] ? $programs[$item['program']]->id : null,
                     'semester_id' => $this->semesterFor($semesters, $programs, $item),
                     'subject_id' => $subjects[$item['subject']]->id ?? null,
@@ -196,7 +202,7 @@ class DemoContentSeeder extends Seeder
                 ['title' => $item['title'], 'featured' => false],
                 [
                     'course_id' => $courses[$item['slug']]->id ?? null,
-                    'teacher_id' => $teachers[0]->id ?? null,
+                    'teacher_id' => array_key_exists('teacher', $item) && $item['teacher'] === null ? null : ($teachers[0]->id ?? null),
                     'program_id' => $item['program'] ? $programs[$item['program']]->id : null,
                     'semester_id' => $this->semesterFor($semesters, $programs, $item),
                     'subject_id' => $subjects[$item['subject']]->id ?? null,
@@ -289,10 +295,11 @@ class DemoContentSeeder extends Seeder
             ['social_tiktok', '', 'social', 'TikTok URL'],
             // Real, accurately-labelled stats (checked 2026-12-13):
             // Facebook followers, programs named in academy posts/videos
-            // (BBA/BBM/BIM/BBS/MBA/MBS), universities named, views on the
+            // (Class 8-12 + BBA/BBM/BIM/BBS/MBA/MBS = 11), universities
+            // named, views on the
             // most-viewed lecture.
             ['stats_facebook_followers', '6,387', 'stats', 'Facebook Followers (stat)'],
-            ['stats_programs', '6', 'stats', 'Programs Supported — BBA/BBM/BIM/BBS/MBA/MBS (stat)'],
+            ['stats_programs', '11', 'stats', 'Programs Supported — Class 8–12, BBA/BBM/BIM/BBS/MBA/MBS (stat)'],
             ['stats_universities', '3', 'stats', 'Universities Covered — TU/PU/Pokhara (stat)'],
             ['stats_top_lecture_views', '15K+', 'stats', 'Views on Top YouTube Lecture (stat)'],
             // Batch 5 payments: toggles on, manual details intentionally
@@ -386,16 +393,16 @@ class DemoContentSeeder extends Seeder
     }
 
     /**
-     * Pivot cleanup: remove the pre-pivot Class 1-12 / +2 school rows
-     * when re-seeding an existing database. No-op on a fresh database.
-     * Deleting old levels cascades their old semester rows; deleting
-     * old programs/subjects cascades their pivots and nulls course
-     * references (real courses are re-linked by the seeding above).
+     * Cleanup of pre-pivot rows when re-seeding an existing database:
+     * Class 1-7 levels and old +2 stream programs/subjects. The
+     * Class 8-12 structure (secondary / higher-secondary levels,
+     * class-8..class-12 programs, school subjects) is current and
+     * must NOT be removed. No-op on a fresh database.
      */
     private function removeSchoolStructure(): void
     {
         AcademicLevel::whereIn('slug', [
-            'primary', 'lower-secondary', 'secondary', 'higher-secondary',
+            'primary', 'lower-secondary',
         ])->delete();
 
         Program::whereIn('slug', [
@@ -403,10 +410,7 @@ class DemoContentSeeder extends Seeder
         ])->delete();
 
         Subject::whereIn('slug', [
-            'mathematics', 'science', 'physics', 'chemistry', 'biology',
-            'english', 'nepali', 'social-studies', 'computer-science',
-            'accountancy', 'economics', 'business-studies',
-            'optional-mathematics', 'humanities', 'education',
+            'humanities', 'education',
         ])->delete();
 
         // Any leftover pre-pivot semester rows (old "Class N" records).

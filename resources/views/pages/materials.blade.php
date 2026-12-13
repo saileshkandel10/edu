@@ -1,9 +1,9 @@
 @extends('layouts.app')
 @section('title', 'Free Study Materials — Aarem')
-@section('meta_description', 'Study material, old question solutions, course books and free recorded lectures for BBA, BBM, BIM, BBS, MBA and MBS students in Nepal.')
+@section('meta_description', 'Study material, old question solutions, course books and free recorded lectures for Class 8–12 (SEE & +2), BBA, BBM, BIM, BBS, MBA and MBS students in Nepal.')
 @section('content')
 <x-page-hero eyebrow="Study Materials" title="Study Resources to Help You Learn Smart"
-    desc="Study material, \"Old is Gold\" question solutions, course book support and free recorded lectures for Bachelor and Master students." />
+    desc="Study material, \"Old is Gold\" question solutions, course book support and free recorded lectures for Class 8–12 (SEE & +2), Bachelor and Master students." />
 <section class="section !pt-10">
     <div class="wrap">
         <form method="get" action="{{ route('materials') }}" class="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5" role="search">

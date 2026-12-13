@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Aarem Online Educational Academy — BBA, BBM, BIM, MBA, MBS Online Tuition in Nepal')
+@section('title', 'Aarem Online Educational Academy — Class 8–12 (SEE, +2), BBA, BBM, BIM, MBA, MBS Online Tuition in Nepal')
 @section('content')
 
 {{-- ============ HERO PART 1: PW-style full-width banner slider ============ --}}
@@ -11,14 +11,14 @@
 {{-- ============ ACADEMIC LEVELS ============ --}}
 <section class="section" id="levels">
     <div class="wrap">
-        <x-section-heading eyebrow="Degree Levels" title="Bachelor & Master Online Tuition"
-            desc="Structured online tuition for Bachelor and Master level students of Tribhuvan, Purbanchal and Pokhara Universities." />
+        <x-section-heading eyebrow="Academic Levels" title="Class 8 to Master Online Tuition"
+            desc="Structured online tuition from Class 8 (SEE & +2) to Bachelor and Master level students of Tribhuvan, Purbanchal and Pokhara Universities." />
         @if ($levels->isNotEmpty())
-            <div class="mx-auto mt-10 grid max-w-4xl gap-5 sm:grid-cols-2">
+            <div class="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 @foreach ($levels as $level)<x-level-card :level="$level" />@endforeach
             </div>
         @else
-            <div class="mt-10"><x-empty-state title="Degree levels coming soon" desc="Bachelor and Master course information will be published here shortly. Send an enquiry for guidance." /></div>
+            <div class="mt-10"><x-empty-state title="Levels coming soon" desc="Course information will be published here shortly. Send an enquiry for guidance." /></div>
         @endif
     </div>
 </section>
@@ -27,7 +27,7 @@
 <section class="section border-y border-line bg-white" id="programs">
     <div class="wrap">
         <x-section-heading eyebrow="Programs" title="Choose Your Program"
-            desc="Online tuition for BBA, BBM, BIM and BBS at Bachelor level, and MBA and MBS at Master level." />
+            desc="Online tuition for Class 8, 9, 10 (SEE), 11 & 12 (+2), BBA, BBM, BIM, BBS, MBA and MBS." />
         @if ($programs->isNotEmpty())
             <div class="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($programs as $program)<x-program-card :program="$program" />@endforeach
@@ -42,7 +42,7 @@
 <section class="section" id="subjects" x-data="{ level: 'all' }">
     <div class="wrap">
         <x-section-heading eyebrow="Subjects" title="Explore Subjects"
-            desc="University subjects taught at Aarem. Filter by Bachelor or Master level." />
+            desc="School and university subjects taught at Aarem. Filter by level." />
         <div class="mt-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filter subjects by level">
             <button type="button" @click="level = 'all'"
                     :class="level === 'all' ? 'bg-primary text-white' : 'bg-white text-heading border border-line'"
@@ -72,7 +72,7 @@
          x-data="{ level: 'all', q: '' }">
     <div class="wrap">
         <x-section-heading eyebrow="Courses" title="Explore Our Popular Courses"
-            desc="Real online tuition courses for BBA, BBM, BIM, BBS, MBA and MBS students. Fees and schedules are confirmed on WhatsApp." />
+            desc="Online tuition courses for Class 8–12 (SEE & +2), BBA, BBM, BIM, BBS, MBA and MBS students. Fees and schedules are confirmed on WhatsApp." />
         <div class="mx-auto mt-8 max-w-xl">
             <label class="sr-only" for="course-search">Search courses</label>
             <input id="course-search" type="search" x-model="q" class="input !rounded-full !px-5 !py-3 shadow-sm"
@@ -277,8 +277,8 @@
         <x-section-heading eyebrow="Getting Started" title="Start Learning in Four Simple Steps" />
         <ol class="relative mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ([
-                ['01', 'Explore Programs', 'Browse BBA, BBM, BIM, BBS, MBA and MBS courses by program, semester and subject.'],
-                ['02', 'Select Your Program & Semester', 'Choose the course that matches your program, semester and goals.'],
+                ['01', 'Explore Programs', 'Browse Class 8–12 (SEE & +2), BBA, BBM, BIM, BBS, MBA and MBS courses by program and subject.'],
+                ['02', 'Select Your Class or Program', 'Choose the course that matches your class, program, semester and goals.'],
                 ['03', 'Complete Enrolment', 'Send an enquiry and complete enrolment with our guidance.'],
                 ['04', 'Start Learning', 'Join live classes, watch recordings and use study materials.'],
             ] as [$num, $title, $desc])

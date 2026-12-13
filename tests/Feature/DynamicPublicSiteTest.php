@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * Public website driven by the database (Bachelor/Master pivot).
+ * Public website driven by the database (Class 8-12 + Bachelor/Master).
  */
 class DynamicPublicSiteTest extends TestCase
 {
@@ -51,9 +51,9 @@ class DynamicPublicSiteTest extends TestCase
             ->assertSee('6,387')                                // real Facebook followers stat
             ->assertDontSee('Student name (demo)')              // no fake testimonials
             ->assertDontSee('ArramEdu')                         // old brand gone
-            ->assertDontSee('Class 1')                          // no school structure
-            ->assertDontSee('SEE')
-            ->assertDontSee('+2')
+            ->assertSee('Class 10 (SEE)')                       // school classes added
+            ->assertSee('Class 12 (+2)')
+            ->assertDontSee('Primary Level')                    // no Class 1-7 structure
             ->assertSee('Choose Your Program')
             ->assertSee('BBA / BBM / BIM / BBS');
     }

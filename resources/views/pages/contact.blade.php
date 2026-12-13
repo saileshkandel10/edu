@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Contact Us — Aarem')
-@section('meta_description', 'Contact Aarem Online Educational Academy about BBA, BBM, BIM, MBA and MBS online tuition in Nepal. Send an enquiry or message us on WhatsApp at 9843543297.')
+@section('meta_description', 'Contact Aarem Online Educational Academy about Class 8–12 (SEE & +2), BBA, BBM, BIM, MBA and MBS online tuition in Nepal. Send an enquiry or message us on WhatsApp at 9843543297.')
 @section('content')
 <x-page-hero eyebrow="Contact" title="Contact Aarem"
     desc="Questions about programs, courses or enrolment? Send an enquiry or message us on WhatsApp." />
@@ -58,9 +58,9 @@
                             <option value="{{ $program->name }}" @selected(old('source') === 'contact-page' && old('program_label') === $program->name)>{{ $program->name }} ({{ $program->academicLevel?->name }})</option>
                         @endforeach
                     </select></div>
-                <div><label class="label" for="c-semester">Semester</label>
+                <div><label class="label" for="c-semester">Semester (Bachelor/Master only)</label>
                     <select id="c-semester" name="semester_label" class="input">
-                        <option value="">Select semester</option>
+                        <option value="">Select semester (if applicable)</option>
                         @foreach ($navSemesters as $semester)
                             <option value="{{ $semester->name }}" @selected(old('source') === 'contact-page' && old('semester_label') === $semester->name)>{{ $semester->academicLevel?->name }} · {{ $semester->name }}</option>
                         @endforeach

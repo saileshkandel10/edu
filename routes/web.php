@@ -50,7 +50,7 @@ use Illuminate\Support\Facades\Route;
 | Aarem — public website routes (database-driven)
 |--------------------------------------------------------------------------
 | All public content comes from the database, managed in the custom Blade
-| admin below (/admin/*). Structure (pivot 2026-12-13): Bachelor/Master
+| admin below (/admin/*). Structure (pivot 2026-12-13): Class 8-12 + Bachelor/Master
 | degree levels, programs (BBA/BBM/BIM/BBS/MBA/MBS) and semesters.
 | Student accounts + enrolment Batch 4; Nepal payments Batch 5; LMS Batch 6; live classes Batch 7; teacher dashboard Batch 8.
 */
@@ -64,7 +64,7 @@ Route::get('/levels/{level}', [PageController::class, 'level'])->name('levels.sh
 
 Route::get('/programs/{program}', [PageController::class, 'program'])->name('programs.show');
 
-// Pre-pivot school URLs: 301 to the closest Bachelor/Master equivalent
+// Pre-pivot school URLs: 301 to the closest Class 8-12 + Bachelor/Master equivalent
 // (or the course catalogue) so old links never dead-end.
 Route::get('/classes/{level}', [PageController::class, 'legacyLevel']);
 Route::get('/streams/{stream}', [PageController::class, 'legacyStream']);

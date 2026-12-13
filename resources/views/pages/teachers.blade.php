@@ -2,7 +2,7 @@
 @section('title', 'Our Teachers — Aarem')
 @section('content')
 <x-page-hero eyebrow="Teachers" title="Meet Our Teachers"
-    desc="Meet the lecturer behind Aarem Online Educational Academy courses for Bachelor and Master level students." />
+    desc="Meet the lecturer behind Aarem Online Educational Academy courses for Class 8–12 (SEE & +2), Bachelor and Master level students." />
 <section class="section !pt-10">
     <div class="wrap">
         @if ($teachers->isNotEmpty())

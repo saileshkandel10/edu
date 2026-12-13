@@ -62,9 +62,9 @@
                     </div>
                 </div>
                 <div>
-                    <label class="label" for="enq-semester">Semester</label>
+                    <label class="label" for="enq-semester">Semester (Bachelor/Master only)</label>
                     <select id="enq-semester" name="semester_label" class="input">
-                        <option value="">Select semester</option>
+                        <option value="">Select semester (if applicable)</option>
                         @foreach ($navSemesters as $semester)
                             <option value="{{ $semester->name }}" @selected(old('source') === 'enquiry-modal' && old('semester_label') === $semester->name)>{{ $semester->academicLevel?->name }} · {{ $semester->name }}</option>
                         @endforeach

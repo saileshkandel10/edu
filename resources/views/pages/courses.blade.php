@@ -1,9 +1,9 @@
 @extends('layouts.app')
 @section('title', 'Courses — Aarem')
-@section('meta_description', 'Explore Aarem Online Educational Academy courses: Derivative Finance, Production and Operation Management, Management Accounting, Corporate Finance and online tuition for BBA, BBM, BIM, MBA and MBS students in Nepal.')
+@section('meta_description', 'Explore Aarem Online Educational Academy courses: Derivative Finance, Production and Operation Management, Management Accounting, Corporate Finance and online tuition for Class 8–12 (SEE & +2), BBA, BBM, BIM, MBA and MBS students in Nepal.')
 @section('content')
 <x-page-hero eyebrow="Courses" title="Explore Courses"
-    desc="Online tuition courses for Bachelor and Master level students. Filter by program, semester and subject, or enquire on WhatsApp." />
+    desc="Online tuition courses for Class 8–12 (SEE & +2), Bachelor and Master level students. Filter by level, program and subject, or enquire on WhatsApp." />
 <section class="section !pt-10">
     <div class="wrap">
         <form method="get" action="{{ route('courses.index') }}" class="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7" role="search">
@@ -14,7 +14,7 @@
             <div>
                 <label class="label" for="level">Degree level</label>
                 <select id="level" name="level" class="input">
-                    <option value="">Bachelor &amp; Master</option>
+                    <option value="">All levels</option>
                     @foreach ($levels as $lvl)
                         <option value="{{ $lvl->slug }}" @selected(($filters['level'] ?? '') === $lvl->slug)>{{ $lvl->name }}</option>
                     @endforeach
