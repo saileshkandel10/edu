@@ -2,58 +2,11 @@
 @section('title', 'Aarem Online Educational Academy — BBA, BBM, BIM, MBA, MBS Online Tuition in Nepal')
 @section('content')
 
-{{-- ============ HERO ============ --}}
-<section class="overflow-hidden border-b border-line bg-white">
-    <div class="wrap grid items-center gap-12 py-12 lg:grid-cols-2 lg:py-16">
-        <div>
-            <span class="chip bg-primary-light/60 text-primary-dark">Welcome to Aarem Online Educational Academy</span>
-            <h1 class="h-hero mt-5">Quality Online Tuition for <span class="text-primary">Bachelor &amp; Master</span> Students</h1>
-            <p class="h-sub mt-3 text-heading">Learn Smart. <span class="text-accent">Achieve More.</span></p>
-            <p class="lead mt-4 text-muted">
-                BBA, BBM, BIM, BBS, MBA and MBS online tuition with lecturer Ram Khadka — live classes
-                till board exam, recorded lectures, study material and old question solutions.
-            </p>
-            <div class="mt-7 flex flex-wrap gap-3">
-                <x-buttons :href="route('courses.index')">Explore Courses</x-buttons>
-                <a href="{{ \App\Support\Site::whatsappUrl('Hello Aarem, I want to know about Bachelor/Master online tuition.') }}"
-                   target="_blank" rel="noopener"
-                   class="btn inline-flex items-center justify-center gap-2 rounded-xl bg-success px-5 py-3 text-white transition hover:brightness-95">
-                    <span aria-hidden="true">💬</span> WhatsApp Us
-                </a>
-            </div>
-            <p class="caption mt-7 font-semibold uppercase tracking-wide text-muted">Choose your program</p>
-            <ul class="mt-2.5 flex flex-wrap gap-2" aria-label="Programs">
-                @forelse ($programs as $program)
-                    <li><a href="{{ route('programs.show', $program->slug) }}"
-                           class="btn inline-flex items-center rounded-full border border-line bg-white px-4 py-2 text-heading transition hover:border-primary hover:bg-primary hover:text-white">{{ $program->name }}</a></li>
-                @empty
-                    @foreach (['bba' => 'BBA', 'bbm' => 'BBM', 'bim' => 'BIM', 'bbs' => 'BBS', 'mba' => 'MBA', 'mbs' => 'MBS'] as $slug => $label)
-                        <li><a href="{{ route('programs.show', $slug) }}"
-                               class="btn inline-flex items-center rounded-full border border-line bg-white px-4 py-2 text-heading transition hover:border-primary hover:bg-primary hover:text-white">{{ $label }}</a></li>
-                    @endforeach
-                @endforelse
-            </ul>
-            <ul class="mt-8 grid gap-3 text-[15px] font-medium text-heading sm:grid-cols-3">
-                <li class="flex items-center gap-2"><span class="text-success" aria-hidden="true">✓</span> Expert Teaching</li>
-                <li class="flex items-center gap-2"><span class="text-success" aria-hidden="true">✓</span> Flexible Learning</li>
-                <li class="flex items-center gap-2"><span class="text-success" aria-hidden="true">✓</span> Live &amp; Recorded Classes</li>
-            </ul>
-            <p class="caption mt-5 text-muted" lang="ne">स्नातक र स्नातकोत्तर तहका विद्यार्थीका लागि गुणस्तरीय अनलाइन शिक्षा।</p>
-        </div>
-        <x-hero-slider :courses="$courses" :teacher="$teacher" />
-    </div>
-    {{-- Trust statistics (real published counts, accurately labelled) --}}
-    <div class="border-t border-line bg-canvas">
-        <div class="wrap grid grid-cols-2 gap-6 py-8 text-center lg:grid-cols-4">
-            @foreach (['stats_facebook_followers' => 'Facebook Followers', 'stats_programs' => 'Programs Supported', 'stats_universities' => 'Universities Covered', 'stats_top_lecture_views' => 'Views on Top Lecture'] as $key => $stat)
-                <div>
-                    <p class="font-heading text-[32px] font-bold leading-tight text-heading">{{ filled($settings[$key] ?? null) ? $settings[$key] : '—' }}</p>
-                    <p class="caption font-semibold uppercase tracking-wide text-muted">{{ $stat }}</p>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
+{{-- ============ HERO PART 1: PW-style full-width banner slider ============ --}}
+<x-hero-slider :courses="$courses" :teacher="$teacher" />
+
+{{-- ============ HERO PART 2: trusted academy intro + stats ============ --}}
+<x-hero-intro :programs="$programs" :teacher="$teacher" :settings="$settings" />
 
 {{-- ============ ACADEMIC LEVELS ============ --}}
 <section class="section" id="levels">

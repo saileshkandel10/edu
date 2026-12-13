@@ -25,7 +25,12 @@ class PublicPagesTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Quality Online Tuition for')
+            ->assertSee('BACHELOR &amp; MASTER BATCHES', false)
+            ->assertSee('Admissions Open!')
+            ->assertSee("Nepal's Trusted &amp; Affordable Online Academy for", false)
+            ->assertSee('images/logo.svg')
+            ->assertSee('images/logo-white.svg')
+            ->assertSee('images/favicon.svg')
             ->assertSee('Bachelor & Master Online Tuition')
             ->assertSee('Choose Your Program')
             ->assertSee('Explore Our Popular Courses')

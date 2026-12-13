@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Teacher Dashboard') · Aarem Teacher</title>
-    <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('images/favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@
     <aside class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-navy text-white transition-transform lg:static lg:translate-x-0"
            :class="sidebar ? 'translate-x-0' : ''">
         <div class="flex items-center gap-3 px-5 py-5">
-            <img src="{{ asset('images/logo.svg') }}" alt="Aarem" class="h-10 w-10">
+            <img src="{{ asset('images/logo-white.svg') }}" alt="Aarem" class="h-10 w-10">
             <div>
                 <p class="font-heading text-lg font-bold leading-tight">Aarem</p>
                 <p class="caption text-white/60">Teacher Dashboard</p>

@@ -114,6 +114,5 @@ img { max-width: 100%; }
     .card-hover:hover { transform: none; }
 }
 
-/* Hero slider (PW-style banner carousel, Aarem branding) */
-.hero-slide { transition: opacity .6s ease, transform .6s ease; }
-@media (prefers-reduced-motion: reduce) { .hero-slide { transition: none; } }
+/* Hero Part 1: PW-style full-width banner slider */
+@media (prefers-reduced-motion: reduce) { .hero-track { transition: none; } }
