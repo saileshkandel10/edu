@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'Aarem Online Educational Academy — Learn Smart. Achieve More.')</title>
+    <meta name="description" content="@yield('meta_description', 'Aarem Online Educational Academy: online tuition for Bachelor and Master level students (BBA, BBM, BIM, BBS, MBA, MBS) in Nepal — live classes till board exam, recorded lectures, study material and old question solutions by lecturer Ram Khadka. Learn Smart. Achieve More.')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <meta property="og:site_name" content="Aarem Online Educational Academy">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="@yield('title', 'Aarem Online Educational Academy — Learn Smart. Achieve More.')">
+    <meta property="og:description" content="@yield('meta_description', 'Online tuition for BBA, BBM, BIM, MBA and MBS students in Nepal. Learn Smart. Achieve More.')">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:image" content="@yield('og_image', asset('images/hero-teacher.svg'))">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
+</head>
+<body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
+    <x-header />
+    <main id="main">
+        @if (session('success'))
+            <div class="wrap pt-5" role="status">
+                <p class="rounded-xl bg-success/10 px-4 py-3 text-[15px] font-medium text-success">{{ session('success') }}</p>
+            </div>
+        @endif
+        @if (session('error'))
+            <div class="wrap pt-5" role="alert">
+                <p class="rounded-xl bg-accent/15 px-4 py-3 text-[15px] font-medium text-navy">{{ session('error') }}</p>
+            </div>
+        @endif
+        @yield('content')
+    </main>
+    <x-footer />
+    <x-whatsapp-button />
+    <x-enquiry-modal />
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="760" viewBox="0 0 880 760" role="img" aria-label="Teacher teaching online">
+<rect width="880" height="760" fill="#EFF4FF"/>
+<circle cx="760" cy="90" r="170" fill="#2563EB" opacity="0.14"/>
+<circle cx="90" cy="680" r="140" fill="#F59E0B" opacity="0.18"/>
+<rect x="90" y="90" width="700" height="470" rx="28" fill="#FFFFFF" stroke="#D7E3F8" stroke-width="3"/>
+<rect x="90" y="90" width="700" height="64" rx="28" fill="#14213D"/>
+<circle cx="132" cy="122" r="10" fill="#EF4444"/><circle cx="166" cy="122" r="10" fill="#F59E0B"/><circle cx="200" cy="122" r="10" fill="#22C55E"/>
+<text x="240" y="132" font-family="Arial" font-size="24" font-weight="700" fill="#FFFFFF">Aarem Live Class</text>
+<rect x="130" y="190" width="380" height="300" rx="20" fill="#DCE9FF"/>
+<circle cx="320" cy="300" r="62" fill="#14213D"/>
+<path d="M220 490 C235 405 405 405 420 490 Z" fill="#2563EB"/>
+<circle cx="320" cy="292" r="46" fill="#F2C49B"/>
+<path d="M272 288 C278 238 362 238 368 288 C350 262 290 262 272 288Z" fill="#14213D"/>
+<rect x="545" y="200" width="205" height="34" rx="10" fill="#14213D" opacity="0.85"/>
+<rect x="545" y="252" width="170" height="22" rx="8" fill="#B9CCF2"/>
+<rect x="545" y="288" width="190" height="22" rx="8" fill="#B9CCF2"/>
+<rect x="545" y="340" width="205" height="64" rx="14" fill="#F59E0B"/>
+<text x="647" y="381" text-anchor="middle" font-family="Arial" font-size="24" font-weight="700" fill="#14213D">Join Class</text>
+<rect x="545" y="428" width="205" height="14" rx="7" fill="#D7E3F8"/>
+<rect x="545" y="428" width="140" height="14" rx="7" fill="#2563EB"/>
+<rect x="250" y="560" width="380" height="26" rx="10" fill="#14213D"/>
+<rect x="390" y="586" width="100" height="54" fill="#14213D" opacity="0.8"/>
+<rect x="300" y="640" width="280" height="20" rx="10" fill="#14213D" opacity="0.55"/>
+<text x="440" y="715" text-anchor="middle" font-family="Arial" font-size="22" fill="#14213D" opacity="0.65">Lecturer photo placeholder</text>
+</svg>

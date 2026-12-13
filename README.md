@@ -1,0 +1,401 @@
+# Aarem Online Educational Academy
+
+Online tuition for Bachelor and Master level students in Nepal
+(BBA, BBM, BIM, BBS, MBA, MBS), by lecturer Ram Khadka.
+**Learn Smart. Achieve More.**
+
+> Brand note (Batch 0, 2026-12-13): the project was designed as
+> "ArramEdu" for Class 1–12; the owner's real academy is **Aarem
+> Online Educational Academy** (Facebook: facebook.com/Aarem99,
+> YouTube: @Aaremonline-Educationalacademy), serving Bachelor/Master
+> students. Visible branding, contact details, teacher, courses and
+> services use the real published data — see
+> `../arramedu/REAL-DATA-Aarem.md`. **Pivot (owner decision,
+> 2026-12-13): the site structure is now Bachelor/Master only** —
+> degree levels, programs and semesters; the Class 1–12 / +2 school
+> structure is removed entirely. Code/project identifiers (folder,
+> DemoData/DemoContentSeeder names, DB name in `.env.example`) are
+> unchanged.
+
+Laravel 12 · PHP 8.3 · Blade · Tailwind CSS 4 · Alpine.js · Vite ·
+MySQL 8.
+
+## Status: Batch 3 complete + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
+
+Batch 0 real content was supplied from the academy's Facebook/YouTube
+channels and applied to branding, settings, teacher, courses, live
+classes, materials, articles and FAQs. The owner then decided to
+pivot the structure to Bachelor/Master programs only (see "Pivot"
+below). Still placeholder because the academy does not publish them:
+email, course fees, live-class timetable, teacher
+qualifications/experience, testimonials (none seeded). See
+`../arramedu/REAL-DATA-Aarem.md`. **The admin panel is a custom Blade
+admin** (owner decision, 2026-12-13) — not Filament. Student accounts,
+enrolment, payments and the LMS player are later batches and are
+intentionally not built yet; Login/Register remain honest UI-only pages
+("opens with student accounts").
+
+### Pivot: Bachelor/Master programs only (2026-12-13)
+Owner decision: remove the Class 1–12 / +2 school structure entirely.
+Model choice (migration `2026_12_13_000006_pivot_to_bachelor_master_programs`,
+table/column renames so existing rows and foreign keys survive on
+MySQL and SQLite):
+- `academic_levels` = degree levels: **Bachelor** and **Master**
+  (`class_range` renamed to `range_label`, e.g. "BBA · BBM · BIM · BBS").
+- `streams` renamed to **`programs`** with a new `academic_level_id`:
+  BBA, BBM, BIM, BBS under Bachelor; MBA, MBS under Master.
+- `school_classes` renamed to **`semesters`** (Bachelor 1st–8th,
+  Master 1st–4th; `class_number` → `semester_number`, unique index
+  dropped because numbers repeat across levels).
+- Courses link to programs many-to-many via new **`course_program`**
+  pivot (a course may serve several programs, e.g. BBA/BBM/BIM, or
+  both levels with `academic_level_id` null); `school_class_id` →
+  `semester_id` on courses/live classes/materials, which also gained
+  an optional `program_id`. Enquiry/testimonial `class_label` →
+  `program_label` (+ `enquiries.semester_label`).
+- Subjects are the 13 real university subjects only (Derivative
+  Finance, Production and Operation Management, Management
+  Accounting, Corporate Finance, Financial Management/Accounting,
+  Managerial Economics/Communication, Marketing Management,
+  Statistical Methods, Organization Behavior, Business Mathematics,
+  Statistics); school subjects are removed by the seeder.
+- Routes: `/levels/{bachelor|master}` and `/programs/{bba|bbm|bim|bbs|mba|mbs}`
+  replace `/classes/{level}` and `/streams/{stream}`, which now
+  301-redirect (old school slugs → `/courses`). Header "Classes"
+  dropdown is now a **Programs** dropdown grouped Bachelor/Master.
+  Catalogue filters: degree level, program, semester, subject, type,
+  search, sort, pagination. Enquiry/contact/register forms ask
+  program + semester. Admin sections: Degree Levels, Programs,
+  Semesters (old `/admin/classes` and `/admin/streams` 301-redirect).
+- The 8 real courses are mapped to program/semester (Derivative
+  Finance BBA 8th; POM + Management Accounting MBS 2nd; Corporate
+  Finance BBS, semester null = 4th year; MBS 1st Semester; BBA/BBM/BIM
+  all semesters; MBA all semesters; Financial Management & Accounting
+  all programs). Seeder is idempotent and cleans a pre-pivot database
+  to the same final state as a fresh one. Next: **Batch 4** student
+  accounts & enrolment (profile fields should be program/semester).
+
+### Batch 3: what was added
+- **Every public page now reads from the database** — homepage (levels,
+  programs, subjects, featured courses, Featured & Upcoming live classes,
+  teacher intro, featured materials, testimonials, articles, FAQs, stats),
+  course catalogue, course detail, degree-level and program pages,
+  teachers + profiles, study-materials library, blog + articles, about,
+  contact, FAQ, header/footer/WhatsApp (settings), and `sitemap.xml`
+  generated from published slugs. Only published/active records show;
+  drafts, cancelled/past live classes and soft-deleted records are hidden.
+  Empty sections show friendly empty states, never fake content.
+  `app/Support/DemoData.php` is now only the seeder source for the marked
+  demonstration content; public controllers/views do not depend on it.
+  **Changing content in `/admin` changes the public site.**
+- **Course catalogue:** server-side filters by degree level, program,
+  semester, subject and type (live/recorded/both), search, sorting
+  (newest, price low→high / high→low with unpriced last, title A–Z) and
+  pagination that preserves the query string.
+- **Course detail:** description, program/semester/subject, teachers,
+  chapter/lesson outline (titles only — lesson `video_url`/`notes_path`
+  are never selected or rendered publicly), price/discount or
+  "Price: to be announced", upcoming live classes for the course
+  (meeting links never public), related courses, WhatsApp enquiry link
+  built from the settings number with a pre-filled course message.
+- **Live classes:** featured tab = featured scheduled classes; upcoming
+  tab = future `starts_at` soonest-first, then null schedules shown as
+  "Schedule to be announced" (no invented dates). Past/cancelled classes
+  are excluded. Times display in Asia/Kathmandu (NPT); `APP_TIMEZONE`
+  defaults to `Asia/Kathmandu`.
+- **Forms save to the admin inbox:** enquiry modal (course/general),
+  contact form and notify-me (upcoming class) POST to `/enquiries` with
+  type/source/course/live-class references (`enquiries.live_class_id`,
+  `program_label`, `semester_label` columns), validation with errors + old
+  input, honeypot field and rate limiting (10/min) for spam, success
+  flash message. New enquiries appear in Admin → Enquiries.
+- **Materials library:** filter by program/semester/subject/type; free
+  with an uploaded file download via storage (download counter
+  increments), free external URLs redirect, gated or file-less materials
+  show a request/enquire CTA — never a broken link.
+- **SEO/perf:** per-page meta title/description from record fields,
+  canonical + Open Graph/Twitter basics, DB sitemap, eager-loaded
+  relationships on homepage/catalogue, settings cached with invalidation
+  on admin update.
+
+### Batch 2: what was added
+- **Database (MySQL-targeted, SQLite-compatible migrations; table names
+  below are the pre-pivot names — see Pivot section for current schema):** `users`
+  (with `role`: admin/teacher/student), `academic_levels`, `school_classes`,
+  `streams`, `subjects`, `class_subject`, `stream_subject`, `teachers`,
+  `courses`, `course_teacher`, `chapters`, `lessons`, `live_classes`,
+  `study_materials`, `articles`, `testimonials`, `faqs`, `settings`,
+  `enquiries`. Slugs unique, string statuses, featured flags, sort order,
+  decimal prices, soft deletes on courses/teachers/articles, deliberate
+  cascade/null-on-delete foreign keys. `live_classes.starts_at` is nullable
+  ("Schedule to be announced") and `meeting_link` / lesson `video_url` are
+  private fields, hidden from serialization and never rendered publicly.
+- **Models + relationships + factories** for all tables; seeders load the
+  Batch 1 demo content (`DemoContentSeeder`, idempotent) and the first
+  admin user from `.env` (`AdminUserSeeder`).
+- **Custom Blade admin at `/admin`** (navy sidebar, brand colours/fonts):
+  login with rate limiting, admin-role middleware (guests → `/admin/login`,
+  non-admins → 403), dashboard with counts + recent enquiries + upcoming
+  live classes, and full CRUD (search/filter/pagination, validation with
+  error display, slug auto-generation, image/PDF uploads, delete
+  confirmation) for levels, classes, streams, subjects, teachers, courses
+  (teacher multi-select + thumbnail), chapters, lessons, live classes,
+  study materials (PDF upload), articles, testimonials and FAQs — plus an
+  enquiries inbox (view / mark read / replied / closed / delete) and a
+  site-settings form (contact, WhatsApp, socials, stats).
+
+### What is included
+- Homepage with all approved sections: sticky header (Courses dropdown +
+  Programs dropdown grouped Bachelor/Master, mobile hamburger with
+  Programs submenu), hero with floating live/subject/progress cards,
+  real stats strip, Bachelor/Master degree levels, 6 program cards,
+  filterable university-subject grid, 8 real featured courses with
+  level filters + search,
+  navy Featured & Upcoming Classes tabs (upcoming = "Schedule to be
+  announced"), Why Aarem, teacher introduction, live classes, free
+  study materials, how it works, testimonials (empty until real reviews), articles, navy CTA,
+  FAQ accordion, 4-column footer, floating WhatsApp button.
+- Pages: `/courses` (filter by level/program/semester/subject/type +
+  search), `/courses/{slug}`, `/levels/{level}`, `/programs/{program}`,
+  `/teachers`,
+  `/teachers/{slug}`, `/study-materials`, `/blog`, `/blog/{slug}`, `/about`,
+  `/contact`, `/faq`, `/login`, `/register`, `/privacy`, `/terms`,
+  `/sitemap.xml`.
+- Reusable Blade components in `resources/views/components/`
+  (header, footer, logo, section-heading, buttons, course-card, level-card,
+  program-card, subject-card, teacher-card, testimonial-card, article-card,
+  faq-item, page-hero, whatsapp-button, enquiry-modal).
+- Public controllers in `app/Http/Controllers/PageController.php` read
+  Eloquent models managed from the custom Blade admin (Batch 3).
+  `app/Support/DemoData.php` remains only as the DemoContentSeeder source
+  for clearly-marked demonstration content.
+- Design system: #2563EB / #14213D / #F59E0B / #F8FAFC, Plus Jakarta Sans
+  headings, Inter body/UI, Noto Sans Devanagari Nepali, clamp() typography
+  scale (hero 60→38px, H2 40→30, H3 28→23, cards 20→18, body 16→15/1.7).
+- Enquiry/contact/notify-me forms save to the admin inbox (Batch 3).
+  Login/register are UI-only with an honest "opens with student accounts"
+  notice until Batch 4.
+- Images are original local SVG placeholders in `public/images/`
+  (no stock photos, no attribution required). Replace with real teacher /
+  course photography when Batch 0 content arrives.
+
+### Real content applied (Batch 0, 2026-12-13)
+- Brand: Aarem Online Educational Academy, tagline "Learn Smart.
+  Achieve More."; Facebook + YouTube links in footer/settings
+- Contact: WhatsApp/phone +977 9843543297 (published), Kathmandu, Nepal
+- Teacher: Ram Khadka, Finance & Account Lecturer, author of
+  "Fundamentals of Financial Derivatives & Risk Management" (2025)
+- Courses: Derivative Finance (BBA 8th), Production & Operation
+  Management and Management Accounting (MBS 2nd), Corporate Finance
+  (BBS 4th), MBS 1st Semester, BBA/BBM/BIM, MBA, Financial
+  Management & Accounting — fees unpublished, so price stays
+  "to be announced"
+- Stats (accurately labelled): 6,387 Facebook followers, 6 programs
+  (BBA/BBM/BIM/BBS/MBA/MBS), 3 universities (TU/PU/Pokhara), 15K+
+  views on top YouTube lecture
+- Services/materials: study material, tuition till board exam, course
+  books, "Old is Gold" questions & solutions, free YouTube lectures
+- No testimonials seeded (no real named reviews found)
+
+### Still placeholder / awaiting owner
+- Email address, exact address, teacher photo/qualifications/experience
+- Course fees, live-class timetable (schedule = to be announced),
+  joining links (never public), Privacy/Terms legal text
+- Domain/hosting, payment choice (eSewa/Khalti/manual) and live-class
+  platform (Zoom/Meet) for later batches
+
+## Setup
+
+Requirements: PHP 8.3+ with standard Laravel extensions
+(mbstring, openssl, pdo, tokenizer, xml, dom, ctype, json, bcmath, fileinfo),
+Composer, Node 20+.
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+npm install
+npm run build        # or: npm run dev
+php artisan serve
+```
+
+### Database & admin setup
+
+Production uses MySQL. In cPanel/Hostinger: create a MySQL database and
+user, grant the user all privileges on the database, then set in `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_database_name
+DB_USERNAME=your_database_user
+DB_PASSWORD=your-database-password
+```
+
+Set the first admin credentials in `.env` (placeholders in `.env.example`
+— **change the password before deploying**):
+
+```dotenv
+ADMIN_NAME="Aarem Admin"
+ADMIN_EMAIL=admin@arramedu.example
+ADMIN_PASSWORD=change-me-please
+```
+
+Then run:
+
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
+
+Log in at `/admin/login`. To change the admin password later, update
+`ADMIN_PASSWORD` in `.env` and re-run `php artisan db:seed --class=AdminUserSeeder`,
+or update the user record directly. Never commit a real password to git.
+
+For local testing without MySQL, set `DB_CONNECTION=sqlite` and create
+`database/database.sqlite` — migrations are SQLite-compatible.
+
+On shared hosting (cPanel/Hostinger): upload the project, point the domain
+document root to `public/`, run `composer install --no-dev --optimize-autoloader`,
+set `.env` for production, run the migrate/seed/storage:link commands above,
+and ensure `storage/` and `bootstrap/cache/` are writable. Pre-built assets
+are committed in `public/build/`, so Node is not required on the server
+unless you change CSS/JS.
+
+## Verification (Batch 1, 2026-12-13)
+- Real `composer create-project laravel/laravel:^12.0`; framework v12.77.0.
+  The build machine lacked ext-dom/ext-xml, so local install used
+  `--ignore-platform-reqs --no-dev`; `vendor/` is present locally and
+  `composer.lock` is committed. On a normal PHP 8.3 host, plain
+  `composer install` works. `php artisan serve` crashes on that build
+  machine only (Termwind needs ext-dom); the app was served with
+  `php -S 127.0.0.1:8123 -t public` for verification.
+- `php -l` clean on DemoData, PageController, routes.
+- `php artisan route:list`: 21 routes.
+- `npm run build` succeeded (Tailwind + Alpine).
+- HTTP checks: all 27 public URLs (home, courses + filters, course detail,
+  4 class levels, 4 streams, teachers, teacher, materials, blog, article,
+  about, contact, faq, login, register, privacy, terms, images) returned
+  200; unknown course/teacher/article/class slugs returned 404;
+  `/sitemap.xml` returns 200 through the front controller (27 URLs).
+- Homepage HTML verified to contain every approved section; compiled CSS
+  verified to contain the brand colours and font families.
+- Feature tests added in `tests/Feature/PublicPagesTest.php`
+  (run with `php artisan test` after a full `composer install` including
+  dev dependencies; PHPUnit was not installed on the build machine).
+- Not verified: visual screenshot rendering (no browser on the build
+  machine) — responsive behaviour was checked by markup/CSS inspection
+  (fluid grids, clamp typography, no large fixed widths).
+
+## Batch roadmap
+See `../arramedu/BATCH-PLAN.md`: Batch 2 MySQL + custom Blade admin,
+3 dynamic public site (done), 4 student accounts/enrolment, 5 Nepal payments
+(eSewa/Khalti/manual), 6 LMS lessons, 7 live classes, 8 teacher dashboard,
+9 testing/deployment, 10 growth.
+
+## Verification (Batch 2, 2026-12-13)
+- Migrations + seeders ran on **SQLite** locally (this machine has no MySQL
+  server; MySQL itself was **not** tested). Seeded counts: 4 levels,
+  12 classes, 4 streams, 15 subjects (81 class-subject + 21 stream-subject
+  links), 4 teachers, 8 courses, 8 chapters, 8 lessons, 8 live classes
+  (all `starts_at` null = schedule to be announced, no meeting links),
+  4 materials, 3 articles, 3 testimonials, 7 FAQs, 14 settings,
+  2 demo enquiries, 1 admin user. The build machine lacks ext-dom/ext-xml;
+  the Ubuntu php8.3-xml package was extracted locally to run artisan/PHPUnit.
+- PHPUnit: **16 tests, 111 assertions, all passing** (10 admin tests: guest
+  redirect, non-admin 403, admin login, non-admin login rejected, course /
+  teacher / live-class CRUD, settings update, enquiry mark-read/replied,
+  admin pages render, thumbnail + PDF upload; plus Batch 1 public tests).
+- Live serve + curl: all key public URLs 200 (homepage, courses, course
+  detail, class level, stream, teachers, materials, blog, about, contact,
+  FAQ, login, register, privacy, terms, sitemap), guest `/admin` redirects
+  to `/admin/login`, seeded admin login succeeds and dashboard / courses /
+  live classes / enquiries / settings / course-create pages return 200.
+- `npm run build` succeeded; `php artisan storage:link` created.
+- Not verified: MySQL server execution, visual screenshot QA of the admin
+  (no browser on the build machine) — layout checked by markup/CSS and
+  rendered-HTML assertions in tests.
+
+## Verification (Batch 3, 2026-12-13)
+- PHPUnit: **28 tests, 249 assertions, all passing** (12 new Batch 3 tests:
+  homepage renders seeded DB content, empty states, catalogue
+  filters/search/sort/pagination, draft/soft-deleted hidden + 404,
+  course detail hides lesson video/notes + meeting link, upcoming
+  excludes past/cancelled with null-schedule text, enquiry/contact/
+  notify forms save + appear in admin inbox, validation + honeypot,
+  materials free download vs gated, DB sitemap, settings change reflects
+  in footer/stats/WhatsApp, teacher courses taught; plus Batch 1 public
+  and Batch 2 admin tests). Tests run on SQLite; MySQL was **not** tested
+  (no MySQL server on the build machine) — queries stay MySQL-compatible.
+- Fresh `migrate:fresh --seed` on a clean SQLite database verified
+  (4 levels, 12 classes, 4 streams, 15 subjects, 4 teachers, 8 courses,
+  8 live classes, 4 materials, 3 articles, 3 testimonials, 7 FAQs,
+  14 settings, 2 demo enquiries).
+- Live serve + curl: all 27 key public URLs 200 (including filtered
+  catalogue/materials), unknown course 404, guest `/admin` 302 to login,
+  sitemap lists 31 URLs from the database. A real contact-form POST
+  (CSRF + cookies) saved an enquiry that then appeared in the admin
+  inbox after admin login (test row deleted afterwards).
+- Privacy check: secret meeting-link/video/notes values planted in the
+  database did not appear in homepage, catalogue or course-detail HTML;
+  public views/controllers contain no references to those private fields.
+- `php -l` clean across app/routes/database/tests/config; `npm run build`
+  succeeded. Note: this build machine has no system PHP; PHP 8.3.6 was
+  extracted locally from Ubuntu packages (incl. php8.3-xml) to run
+  artisan/PHPUnit — no project code depends on that workaround.
+- Not verified: MySQL server execution, visual screenshot QA (no browser
+  on the build machine) — design/markup unchanged from Batch 1, checked
+  via rendered HTML and tests.
+
+## Verification (Batch 0 real data, 2026-12-13)
+- Research: Facebook connector not connected, so facts came from the
+  public profile (Ram Khadka @Aarem99, 6,387 followers), the public
+  YouTube channel, and indexed public posts/video descriptions —
+  full source list in `../arramedu/REAL-DATA-Aarem.md`.
+- Fresh `migrate:fresh --seed` on SQLite + idempotent re-seed verified:
+  1 teacher (Ram Khadka), 8 real courses, 8 live classes (schedule to
+  be announced), 4 materials, 2 articles, 0 testimonials, 6 FAQs,
+  25 subjects; settings carry real name/WhatsApp/socials/stats.
+  Re-seeding an existing database removes the old Batch 1 demo rows.
+- PHPUnit: **28 tests, 253 assertions, all passing** (assertions updated
+  to real content; homepage asserts real WhatsApp/Facebook/stat and
+  that no fake testimonials or old ArramEdu branding remain).
+- Live serve + curl: home, courses, course detail, teachers, teacher
+  profile, about, contact, FAQ, blog, materials, admin login all 200;
+  homepage HTML contains the real name (14×), WhatsApp link, Facebook
+  and YouTube URLs, 6,387 stat and Ram Khadka; no ArramEdu branding,
+  placeholder phone or demo testimonials remain (only the clearly
+  marked email placeholder and form input placeholders).
+- `php -l` clean. No CSS/JS changed, so `public/build` is unchanged
+  (no npm build needed). MySQL still untested locally (SQLite only);
+  visual screenshot QA still pending.
+
+## Verification (Bachelor/Master pivot, 2026-12-13)
+- Pivot migration tested on a copy of the pre-pivot database:
+  migrate, rollback and re-migrate all succeed on SQLite.
+- Fresh `migrate:fresh --seed` and migrate+seed (twice) on the
+  pre-pivot database converge to identical counts: 2 degree levels,
+  6 programs, 12 semesters, 13 subjects, 1 teacher, 8 courses
+  (15 course-program links), 8 live classes, 4 materials, 2 articles,
+  0 testimonials, 6 FAQs, 14 settings, 2 demo enquiries. Old school
+  levels/programs/subjects are removed from the existing database.
+- PHPUnit: **30 tests, 311 assertions, all passing** (homepage asserts
+  no "Class 1"/"SEE"/"+2" wording; program pages, legacy 301
+  redirects, program/semester/level catalogue filters, enquiry
+  program/semester labels, DB sitemap with /levels + /programs).
+- Live serve + curl: home, /programs/bba, /programs/mbs,
+  /levels/bachelor, /levels/master, filtered catalogue, course
+  detail, teachers, about, contact, materials, blog, FAQ, register
+  and /admin/login all 200; /classes/primary and /streams/science
+  301 to /courses, /classes/bachelor 301 to /levels/bachelor,
+  /streams/mbs 301 to /programs/mbs; sitemap (via front controller)
+  lists 27 URLs with no /classes or /streams entries; homepage HTML
+  contains no school wording. Admin login flow checked live:
+  dashboard, programs, semesters, levels, courses, course-create
+  (program multi-select + "Bachelor Level · 1st Semester" semester
+  options) and enquiries all 200.
+- `php -l` clean across app/routes/database/resources/tests/config.
+  No CSS/JS changed, so `public/build` is unchanged (no npm build
+  needed). MySQL still untested locally (SQLite only; renames and
+  foreign keys are MySQL-compatible); visual screenshot QA pending.
