@@ -18,7 +18,7 @@
         <div class="mt-6 grid gap-6 lg:grid-cols-2">
             <section class="card p-5 sm:p-6">
                 <h2 class="font-heading text-lg font-bold">Monthly breakdown</h2>
-                <table class="mt-4 w-full text-left text-sm">
+                <div class="table-scroll"><table class="mt-4 w-full text-left text-sm">
                     <thead><tr class="border-b border-line text-muted"><th class="py-2 font-semibold">Month</th><th class="py-2 font-semibold">Orders</th><th class="py-2 font-semibold">Sales</th><th class="py-2 text-right font-semibold">Your estimate</th></tr></thead>
                     <tbody>
                     @forelse ($monthly as $row)
@@ -32,11 +32,11 @@
                         <tr><td colspan="4" class="py-8 text-center text-muted">No paid orders yet.</td></tr>
                     @endforelse
                     </tbody>
-                </table>
+                </table></div>
             </section>
             <section class="card p-5 sm:p-6">
                 <h2 class="font-heading text-lg font-bold">By course</h2>
-                <table class="mt-4 w-full text-left text-sm">
+                <div class="table-scroll"><table class="mt-4 w-full text-left text-sm">
                     <thead><tr class="border-b border-line text-muted"><th class="py-2 font-semibold">Course</th><th class="py-2 font-semibold">Orders</th><th class="py-2 font-semibold">Sales</th><th class="py-2 text-right font-semibold">Your estimate</th></tr></thead>
                     <tbody>
                     @forelse ($byCourse as $row)
@@ -50,7 +50,7 @@
                         <tr><td colspan="4" class="py-8 text-center text-muted">No paid orders yet.</td></tr>
                     @endforelse
                     </tbody>
-                </table>
+                </table></div>
             </section>
         </div>
 

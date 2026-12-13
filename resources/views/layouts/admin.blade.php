@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Admin') · Aarem Admin</title>
     <link rel="icon" href="{{ asset('images/favicon.svg') }}" type="image/svg+xml">
@@ -41,7 +41,7 @@
 @endphp
 <div class="flex min-h-screen" x-data="{ sidebar: false }">
     {{-- Sidebar --}}
-    <aside class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto bg-gradient-to-b from-primary-dark via-navy to-[#372a96] text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-40 flex w-[85vw] max-w-64 -translate-x-full flex-col overflow-y-auto bg-gradient-to-b from-primary-dark via-navy to-[#372a96] text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
            :class="sidebar ? 'translate-x-0' : ''">
         <div class="flex items-center gap-3 px-5 py-5">
             <img src="{{ asset('images/logo-white.svg') }}" alt="Aarem" class="h-10 w-10">
@@ -50,7 +50,7 @@
                 <p class="caption text-white/60">Admin Panel</p>
             </div>
         </div>
-        <nav class="space-y-1 px-3 pb-6" aria-label="Admin">
+        <nav class="space-y-1 px-3 pb-6" @click="sidebar = false" aria-label="Admin">
             @foreach ($nav as [$label, $route, $icon])
                 @php $active = str_starts_with($current, str_replace('.index', '', $route)) && $route !== 'admin.dashboard' || $current === $route; @endphp
                 <a href="{{ route($route) }}"
@@ -86,9 +86,9 @@
     {{-- Main --}}
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-white px-4 py-3 sm:px-6">
-            <button type="button" class="rounded-lg border border-line px-3 py-2 text-sm font-semibold lg:hidden"
+            <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line lg:hidden"
                     @click="sidebar = !sidebar" aria-label="Toggle menu"><x-icon name="menu" class="h-5 w-5" /></button>
-            <h1 class="font-heading text-xl font-bold">@yield('heading', 'Dashboard')</h1>
+            <h1 class="min-w-0 truncate font-heading text-lg font-bold sm:text-xl">@yield('heading', 'Dashboard')</h1>
             <div class="ml-auto flex items-center gap-3">
                 <span class="hidden items-center gap-2.5 sm:flex">
                     <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-heading text-sm font-bold text-primary">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>

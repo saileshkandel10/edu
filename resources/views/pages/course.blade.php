@@ -161,5 +161,16 @@
             </div>
         </div>
     @endif
+    {{-- Sticky mobile CTA --}}
+    <style>@media (max-width:1023px){.whatsapp-float{bottom:calc(6.25rem + env(safe-area-inset-bottom)) !important}}</style>
+    <div class="mobile-cta fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 backdrop-blur lg:hidden" style="padding-bottom: calc(.75rem + env(safe-area-inset-bottom))">
+        <div class="flex gap-2">
+            <button type="button" class="btn flex-1 rounded-xl bg-primary px-4 py-3 text-white"
+                    @click="$dispatch('open-enquiry', { title: @js('Enquire: '.$course->title), type: 'course', courseId: {{ $course->id }}, subject: @js('Course enquiry: '.$course->title) } })">Enquire Now</button>
+            <a href="{{ \App\Support\Site::whatsappUrl('Namaste Aarem Online Educational Academy, I want to enquire about the course: '.$course->title) }}"
+               target="_blank" rel="noopener" class="btn flex-1 rounded-xl bg-success px-4 py-3 text-center text-white">WhatsApp</a>
+        </div>
+    </div>
+    <div class="h-20 lg:hidden" aria-hidden="true"></div>
 </section>
 @endsection

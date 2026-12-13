@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'Aarem Online Educational Academy — Learn Smart. Achieve More.')</title>
     <meta name="description" content="@yield('meta_description', 'Aarem Online Educational Academy: online tuition for Class 8–12 (SEE & +2), Bachelor and Master level students (BBA, BBM, BIM, BBS, MBA, MBS) in Nepal — live classes till board exam, recorded lectures, study material and old question solutions by lecturer Ram Khadka. Learn Smart. Achieve More.')">
     <link rel="canonical" href="@yield('canonical', url()->current())">

@@ -97,14 +97,14 @@
             @endguest
         </div>
 
-        <button type="button" class="rounded-xl border border-line p-2.5 lg:hidden" @click="mobile = !mobile"
+        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-xl border border-line text-lg lg:hidden" @click="mobile = !mobile"
                 :aria-expanded="mobile" aria-label="Toggle menu">
             <span x-show="!mobile" aria-hidden="true">☰</span><span x-show="mobile" x-cloak aria-hidden="true">✕</span>
         </button>
     </div>
 
     {{-- Mobile menu --}}
-    <nav x-show="mobile" x-cloak class="border-t border-line bg-white lg:hidden" aria-label="Mobile"
+    <nav x-show="mobile" x-cloak class="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line bg-white lg:hidden" aria-label="Mobile"
          x-data="{ programsOpen: false, coursesOpen: false }">
         <div class="wrap space-y-1 py-4">
             <a href="{{ route('home') }}" class="nav-link block rounded-lg px-3 py-2.5 text-heading hover:bg-canvas">Home</a>

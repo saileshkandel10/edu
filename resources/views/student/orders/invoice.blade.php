@@ -33,7 +33,7 @@
                 </div>
             </div>
 
-            <table class="w-full text-left text-[15px]">
+            <div class="table-scroll"><table class="w-full text-left text-[15px]">
                 <thead>
                     <tr class="border-y border-line text-muted">
                         <th class="py-2.5 font-semibold">Course</th>
@@ -56,7 +56,7 @@
                         <td class="py-3 text-right font-heading font-bold text-heading">{{ number_format((float) $order->total, 2) }}</td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
 
             <p class="caption mt-6 text-muted">Thank you for learning with Aarem Online Educational Academy — Learn Smart. Achieve More.
                 For questions about this invoice, contact the academy on WhatsApp with your order number.</p>

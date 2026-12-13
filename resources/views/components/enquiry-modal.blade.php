@@ -16,13 +16,13 @@
      @keydown.escape.window="open = false">
     <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-end justify-center bg-navy/60 p-0 sm:items-center sm:p-6"
          role="dialog" aria-modal="true" aria-labelledby="enquiry-title">
-        <div class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 sm:rounded-3xl" @click.outside="open = false">
+        <div class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-3xl sm:p-6" @click.outside="open = false">
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <h2 id="enquiry-title" class="h-card" x-text="title"></h2>
                     <p class="caption mt-1 text-muted">Send your enquiry and our team will contact you. You can also message us on WhatsApp.</p>
                 </div>
-                <button type="button" class="rounded-lg border border-line px-2.5 py-1.5" @click="open = false" aria-label="Close">✕</button>
+                <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line" @click="open = false" aria-label="Close">✕</button>
             </div>
             <form class="mt-5 space-y-4" method="POST" action="{{ route('enquiries.store') }}">
                 @csrf

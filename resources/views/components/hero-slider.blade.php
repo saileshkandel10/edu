@@ -92,7 +92,7 @@
                     <span class="absolute right-5 top-5 hidden h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-white shadow-lg backdrop-blur sm:flex lg:right-10" aria-hidden="true">
                         <x-icon :name="$slide['icon']" class="h-7 w-7" />
                     </span>
-                    <div class="relative flex h-full flex-col items-center justify-center px-5 text-center sm:px-10">
+                    <div class="relative flex h-full flex-col items-center justify-center px-4 text-center min-[400px]:px-6 sm:px-10">
                         <span class="rounded-lg bg-white px-4 py-1.5 text-[15px] font-bold text-heading shadow sm:text-[17px]">{{ $slide['pill'] }}</span>
                         <h2 class="mt-4 max-w-[24ch] text-[clamp(25px,3.8vw,42px)] font-bold uppercase leading-[1.12] tracking-tight !text-white">
                             <span class="text-accent" style="text-shadow:0 2px 14px rgb(0 0 0/.25)">{{ $slide['headline'] }}</span>
@@ -123,12 +123,12 @@
             <x-icon name="chevron-right" class="h-6 w-6" />
         </button>
     </div>
-    <div class="flex items-center justify-center gap-2 py-4" role="tablist" aria-label="Choose slide">
+    <div class="flex items-center justify-center gap-1 py-1" role="tablist" aria-label="Choose slide">
         @foreach ($slides as $k => $slide)
             <button type="button" role="tab" @click="go({{ $k }}); pauseThenResume()" aria-label="Slide {{ $k + 1 }}: {{ $slide['pill'] }}"
                     :aria-selected="i === {{ $k }}"
-                    :class="i === {{ $k }} ? 'w-6 bg-heading' : 'w-2 bg-line hover:bg-muted'"
-                    class="h-2 rounded-full transition-all"></button>
+                    class="flex h-11 items-center justify-center px-1"><span :class="i === {{ $k }} ? 'w-6 bg-heading' : 'w-2 bg-line'"
+                    class="block h-2 rounded-full transition-all"></span></button>
         @endforeach
     </div>
 </div>

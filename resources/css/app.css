@@ -172,3 +172,32 @@ img { max-width: 100%; }
     .dash-rise, .dash-bar { animation: none; }
     .dash-ring-arc { transition: none; }
 }
+
+/* ---- Mobile-friendly layer (320-430px phones, tablet) ---- */
+html, body { overflow-x: clip; }
+img, video, iframe, svg { max-width: 100%; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll > table { min-width: 560px; }
+@media (max-width: 767px) {
+    .section { padding-block: 2.75rem; }
+    .wrap { padding-inline: 1rem; }
+    /* Prevent iOS focus zoom */
+    input, select, textarea, .input { font-size: 16px !important; }
+    /* Comfortable touch targets */
+    .btn { min-height: 44px; }
+    .side-link { min-height: 44px; }
+    .nav-link { min-height: 44px; }
+    footer a { display: inline-block; padding-block: .3rem; }
+    .chip { min-height: 32px; }
+    /* Long words / URLs / emails never push layout wide */
+    p, li, td, th, a, h1, h2, h3, h4, dd, dt { overflow-wrap: anywhere; }
+    pre, code { overflow-x: auto; max-width: 100%; }
+    /* KPI / stat cards keep 2 columns but tighter */
+    .dash-icon-tile { width: 2.4rem; height: 2.4rem; }
+    .dash-feed::before { left: 1.05rem; }
+}
+@media (max-width: 380px) {
+    .h-hero { font-size: 26px; }
+    .h-section { font-size: 22px; }
+    .lead { font-size: 15px; }
+}

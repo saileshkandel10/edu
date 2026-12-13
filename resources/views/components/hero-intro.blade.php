@@ -1,7 +1,7 @@
 @props(['programs' => collect(), 'teacher' => null, 'settings' => []])
 {{-- Part 2: PW-style trusted-platform section below the banner slider --}}
 <section class="overflow-hidden border-b border-line" style="background:linear-gradient(180deg,#F3F1FF 0%,var(--surface) 55%,#FFFFFF 100%)">
-    <div class="wrap grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-16">
+    <div class="wrap grid items-center gap-10 py-8 sm:py-12 lg:grid-cols-2 lg:py-16">
         <div>
             <span class="chip bg-primary-light/70 text-primary-dark">Welcome to Aarem Online Educational Academy</span>
             <h1 class="h-hero mt-5">Nepal's Trusted &amp; Affordable Online Academy for <span class="text-primary">Class 8 to Master</span> Students</h1>
@@ -23,7 +23,7 @@
                     @endforeach
                 @endforelse
             </ul>
-            <div class="mt-7 flex flex-wrap gap-3">
+            <div class="mt-7 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap [&>*]:justify-center max-[479px]:[&>*]:w-full">
                 <x-buttons :href="route('courses.index')">Explore Courses</x-buttons>
                 <a href="{{ \App\Support\Site::whatsappUrl('Hello Aarem, I want to know about online tuition.') }}"
                    target="_blank" rel="noopener"
