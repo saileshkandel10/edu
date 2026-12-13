@@ -10,7 +10,7 @@
             'cta' => 'Tap to Explore!',
             'url' => route('courses.index'),
             'panel' => 'from-primary-dark via-primary to-secondary',
-            'icon' => '🎓',
+            'icon' => 'graduation-cap',
         ],
         [
             'pill' => 'Featured Course',
@@ -19,7 +19,7 @@
             'cta' => 'View Course!',
             'url' => $featured ? route('courses.show', $featured->slug) : route('courses.index'),
             'panel' => 'from-secondary via-primary to-primary-dark',
-            'icon' => '📈',
+            'icon' => 'trending-up',
         ],
         [
             'pill' => 'Live + Recorded',
@@ -28,7 +28,7 @@
             'cta' => 'View Live Classes!',
             'url' => url('/#featured-upcoming'),
             'panel' => 'from-primary-dark via-primary to-accent',
-            'icon' => '🔴',
+            'icon' => 'radio',
         ],
         [
             'pill' => 'Learn From the Author',
@@ -37,122 +37,82 @@
             'cta' => 'Meet Our Teacher!',
             'url' => $teacher ? route('teachers.show', $teacher->slug) : route('teachers.index'),
             'panel' => 'from-primary-dark via-secondary to-primary',
-            'icon' => '📚',
+            'icon' => 'book-open',
         ],
     ];
+    /* Infinite loop track: [clone of last, real slides, clone of first]
+       so every resting slide — including the first — is centred with a
+       previous-slide peek on the left and next-slide peek on the right,
+       exactly like PW. JS jumps clone -> real slide invisibly on settle. */
+    $n = count($slides);
+    $track = array_merge(
+        [['slide' => $slides[$n - 1], 'k' => $n - 1, 'clone' => true]],
+        array_map(fn ($k) => ['slide' => $slides[$k], 'k' => $k, 'clone' => false], range(0, $n - 1)),
+        [['slide' => $slides[0], 'k' => 0, 'clone' => true]],
+    );
 @endphp
 {{-- Part 1: full-width banner slider (PW-style), directly under header.
-     Native scroll-snap carousel: the browser owns scrolling (touch, wheel,
-     drag), JS only scrolls to measured slide offsets so every slide lands
-     perfectly centred at any viewport width. --}}
+     Native scroll-snap carousel with cloned end slides for a seamless
+     infinite loop; JS scrolls to measured offsets (see heroSlider in
+     resources/js/app.js) so slides land perfectly centred. --}}
 <div class="relative w-full overflow-hidden bg-white pt-3 sm:pt-4" role="region" aria-roledescription="carousel" aria-label="Aarem highlights"
-     x-data="{
-        i: 0, n: {{ count($slides) }}, timer: null, resumeTimer: null, raf: null,
-        dragging: false, dragMoved: false, dragStartX: 0, dragStartScroll: 0,
-        reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        track() { return this.$refs.track; },
-        slides() { return [...this.track().querySelectorAll('[data-slide]')]; },
-        /* Exact scrollLeft that centres slide k, from live DOM measurements. */
-        targetFor(k) {
-            const t = this.track(), s = this.slides()[k];
-            if (!s) return 0;
-            const max = t.scrollWidth - t.clientWidth;
-            const left = s.offsetLeft - (t.clientWidth - s.offsetWidth) / 2;
-            return Math.max(0, Math.min(left, max));
-        },
-        go(k, instant = false) {
-            this.i = ((k % this.n) + this.n) % this.n;
-            this.track().scrollTo({ left: this.targetFor(this.i), behavior: (instant || this.reduced) ? 'auto' : 'smooth' });
-        },
-        next() { this.go(this.i + 1); },
-        prev() { this.go(this.i - 1); },
-        start() { this.stop(); if (!this.reduced) this.timer = setInterval(() => this.next(), 5000); },
-        stop() { if (this.timer) clearInterval(this.timer); this.timer = null; },
-        pauseThenResume() {
-            this.stop();
-            if (this.resumeTimer) clearTimeout(this.resumeTimer);
-            this.resumeTimer = setTimeout(() => this.start(), 6000);
-        },
-        /* Keep dots/arrows in sync with wherever scrolling actually lands. */
-        onScroll() {
-            if (this.raf) return;
-            this.raf = requestAnimationFrame(() => {
-                this.raf = null;
-                const t = this.track(), centre = t.scrollLeft + t.clientWidth / 2;
-                let best = 0, bestDist = Infinity;
-                this.slides().forEach((s, k) => {
-                    const d = Math.abs((s.offsetLeft + s.offsetWidth / 2) - centre);
-                    if (d < bestDist) { bestDist = d; best = k; }
-                });
-                this.i = best;
-            });
-        },
-        onPointerDown(e) {
-            if (e.pointerType !== 'mouse' || e.button !== 0) return;
-            this.dragging = true; this.dragMoved = false;
-            this.dragStartX = e.clientX; this.dragStartScroll = this.track().scrollLeft;
-            this.track().setPointerCapture(e.pointerId);
-        },
-        onPointerMove(e) {
-            if (!this.dragging) return;
-            const dx = e.clientX - this.dragStartX;
-            if (Math.abs(dx) > 4) this.dragMoved = true;
-            if (this.dragMoved) this.track().scrollLeft = this.dragStartScroll - dx;
-        },
-        onPointerUp(e) {
-            if (!this.dragging) return;
-            this.dragging = false;
-            /* Snap to the nearest slide so a drag always lands centred. */
-            this.go(this.i);
-            this.pauseThenResume();
-            setTimeout(() => { this.dragMoved = false; }, 0);
-        },
-        init() {
-            this.$nextTick(() => { this.go(0, true); this.start(); });
-            let resizeTimer = null;
-            window.addEventListener('resize', () => {
-                clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(() => this.go(this.i, true), 120);
-            });
-        }
-     }"
+     x-data="heroSlider({{ $n }})"
      @mouseenter="stop()" @mouseleave="start()" @focusin="stop()" @focusout="start()">
     <div class="relative [container-type:inline-size]">
         <div x-ref="track" tabindex="0" aria-label="Banner slides, use left and right arrow keys"
              @scroll.passive="onScroll()"
              @pointerdown="onPointerDown($event)" @pointermove="onPointerMove($event)"
-             @pointerup="onPointerUp($event)" @pointercancel="onPointerUp($event)"
+             @pointerup="onPointerUp()" @pointercancel="onPointerUp()"
              @click.capture="if (dragMoved) { $event.preventDefault(); $event.stopPropagation(); }"
              @touchstart.passive="pauseThenResume()"
              @keydown.left.prevent="prev(); pauseThenResume()"
              @keydown.right.prevent="next(); pauseThenResume()"
-             class="hero-scroll relative flex snap-x snap-mandatory gap-4 overflow-x-auto px-[6cqw] pb-1 pt-1 outline-none lg:px-[10cqw]">
-            @foreach ($slides as $k => $slide)
-                <article data-slide class="relative h-[290px] flex-[0_0_88cqw] snap-center overflow-hidden rounded-2xl bg-gradient-to-r {{ $slide['panel'] }} shadow-lg sm:h-[330px] lg:h-[360px] lg:flex-[0_0_80cqw]"
-                         role="group" aria-roledescription="slide" aria-label="{{ $k + 1 }} of {{ count($slides) }}: {{ $slide['pill'] }}">
+             class="hero-scroll relative flex snap-x snap-mandatory gap-3 overflow-x-auto px-[5cqw] pb-1 pt-1 outline-none lg:gap-4 lg:px-[6.5cqw]">
+            @foreach ($track as $entry)
+                @php $slide = $entry['slide']; @endphp
+                <article data-slide data-real="{{ $entry['k'] }}"
+                         @if ($entry['clone']) aria-hidden="true" @endif
+                         class="relative h-[270px] flex-[0_0_90cqw] snap-center overflow-hidden rounded-2xl bg-gradient-to-r {{ $slide['panel'] }} shadow-lg sm:h-[300px] lg:h-[320px] lg:flex-[0_0_87cqw]"
+                         role="group" aria-roledescription="slide" aria-label="{{ $entry['k'] + 1 }} of {{ $n }}: {{ $slide['pill'] }}">
                     {{-- Decorative shapes + A logo watermark --}}
                     <div class="absolute -left-16 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full border-[26px] border-white/10" aria-hidden="true"></div>
                     <div class="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10" aria-hidden="true"></div>
                     <div class="absolute bottom-6 right-[16%] hidden h-24 w-24 rounded-full border-2 border-dashed border-white/30 lg:block" aria-hidden="true"></div>
                     <img src="{{ asset('images/logo-white.svg') }}" alt="" aria-hidden="true" width="416" height="424" draggable="false"
                          class="pointer-events-none absolute -right-4 bottom-0 h-[88%] w-auto select-none opacity-15 sm:right-8">
-                    <span class="absolute right-5 top-5 hidden select-none text-[52px] leading-none drop-shadow sm:block lg:right-14" aria-hidden="true">{{ $slide['icon'] }}</span>
+                    <span class="absolute right-5 top-5 hidden h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-white shadow-lg backdrop-blur sm:flex lg:right-10" aria-hidden="true">
+                        <x-icon :name="$slide['icon']" class="h-7 w-7" />
+                    </span>
                     <div class="relative flex h-full flex-col items-center justify-center px-5 text-center sm:px-10">
                         <span class="rounded-lg bg-white px-4 py-1.5 text-[15px] font-bold text-heading shadow sm:text-[17px]">{{ $slide['pill'] }}</span>
-                        <h2 class="mt-4 max-w-[22ch] text-[clamp(26px,4.6vw,46px)] font-bold uppercase leading-[1.12] tracking-tight !text-white">
+                        <h2 class="mt-4 max-w-[24ch] text-[clamp(25px,3.8vw,42px)] font-bold uppercase leading-[1.12] tracking-tight !text-white">
                             <span class="text-accent" style="text-shadow:0 2px 14px rgb(0 0 0/.25)">{{ $slide['headline'] }}</span>
                         </h2>
                         <p class="mt-4 max-w-full rounded-xl border-2 border-white/80 px-4 py-2 text-[12px] font-bold uppercase tracking-wide text-white sm:text-[16px]">{{ $slide['outline'] }}</p>
-                        <a href="{{ $slide['url'] }}" draggable="false"
+                        <a href="{{ $slide['url'] }}" draggable="false" @if ($entry['clone']) tabindex="-1" @endif
                            class="btn mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 uppercase tracking-wide text-heading shadow transition hover:bg-primary-light">{{ $slide['cta'] }}</a>
                     </div>
                 </article>
             @endforeach
         </div>
+        {{-- Pre-position on the first real slide (centred, left peek
+             visible) before first paint, so there is no flash of the
+             cloned last slide or white gap on load. --}}
+        <script>
+            (function () {
+                var t = document.currentScript.previousElementSibling;
+                var s = t && t.querySelectorAll('[data-slide]')[1];
+                if (s) t.scrollLeft = s.offsetLeft - (t.clientWidth - s.offsetWidth) / 2;
+            })();
+        </script>
         <button type="button" @click="prev(); pauseThenResume()" aria-label="Previous slide"
-                class="absolute left-[7%] top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-[26px] leading-none text-white backdrop-blur transition hover:bg-black/45 lg:left-[11%]">‹</button>
+                class="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur transition hover:bg-black/50 sm:left-4">
+            <x-icon name="chevron-right" class="h-6 w-6 rotate-180" />
+        </button>
         <button type="button" @click="next(); pauseThenResume()" aria-label="Next slide"
-                class="absolute right-[7%] top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-[26px] leading-none text-white backdrop-blur transition hover:bg-black/45 lg:right-[11%]">›</button>
+                class="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur transition hover:bg-black/50 sm:right-4">
+            <x-icon name="chevron-right" class="h-6 w-6" />
+        </button>
     </div>
     <div class="flex items-center justify-center gap-2 py-4" role="tablist" aria-label="Choose slide">
         @foreach ($slides as $k => $slide)

@@ -120,6 +120,9 @@ img { max-width: 100%; }
 .hero-scroll::-webkit-scrollbar { display: none; }
 .hero-scroll:active { cursor: grabbing; }
 .hero-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+/* Instant clone->real reposition during infinite loop: snap off for one frame. */
+.hero-no-snap { scroll-snap-type: none !important; }
+.hero-no-snap > * { scroll-snap-align: none !important; }
 
 /* ---- Premium dashboard layer (icons + infographics) ---- */
 .dash-icon-tile {
