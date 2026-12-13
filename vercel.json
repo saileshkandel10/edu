@@ -33,5 +33,6 @@
             "dest": "/api/index.php",
             "src": "/(.*)"
         }
-    ]
+    ],
+    "outputDirectory": "public"
 }
