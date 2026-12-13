@@ -74,3 +74,10 @@ p { max-width: 68ch; }
 .label { display: block; font-size: 14px; font-weight: 600; margin-bottom: .35rem; }
 [x-cloak] { display: none !important; }
 img { max-width: 100%; }
+
+/* Batch 9 accessibility: visible keyboard focus everywhere. */
+:focus-visible { outline: 3px solid rgb(245 158 11 / .8); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+    .card-hover { transition: none; }
+    .card-hover:hover { transform: none; }
+}

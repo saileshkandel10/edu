@@ -2,7 +2,7 @@
     <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
             <div class="flex items-center gap-2.5">
-                <img src="{{ asset('images/logo.svg') }}" alt="" width="40" height="40" class="h-10 w-10">
+                <img loading="lazy" src="{{ asset('images/logo.svg') }}" alt="" width="40" height="40" class="h-10 w-10">
                 <span class="font-heading text-[20px] font-extrabold">Aarem <span class="text-accent">Online Educational Academy</span></span>
             </div>
             <p class="mt-4 text-[15px] leading-relaxed text-white/75">

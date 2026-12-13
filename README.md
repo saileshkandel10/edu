@@ -20,7 +20,7 @@ Online tuition for Bachelor and Master level students in Nepal
 Laravel 12 · PHP 8.3 · Blade · Tailwind CSS 4 · Alpine.js · Vite ·
 MySQL 8.
 
-## Status: Batch 8 complete (teacher dashboard) + Batch 7 live classes + Batch 6 LMS + Batch 5 payments + Batch 4 student accounts + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
+## Status: Batch 9 complete (hardening + launch prep) + Batch 8 (teacher dashboard) + Batch 7 live classes + Batch 6 LMS + Batch 5 payments + Batch 4 student accounts + Batch 0 real data + Bachelor/Master pivot (2026-12-13)
 
 Batch 0 real content was supplied from the academy's Facebook/YouTube
 channels and applied to branding, settings, teacher, courses, live
@@ -293,6 +293,51 @@ and pending orders are excluded, and if a course has several teachers
 each sees the course total × their own % (academy settles splits
 offline). Meeting links are visible only to the owning teacher and to
 enrolled students through the checked Join redirect.
+
+### Batch 9: testing, hardening + launch prep (2026-12-13)
+- **Launch docs**: `LAUNCH-CHECKLIST.md` (permanent DB Neon/cPanel
+  steps, storage, SMTP, cron/queue, domain/SSL, env-var table,
+  content still needed, payments go-live, backups/rollback,
+  monitoring, smoke test) + `scripts/backup-db.sh` (pg_dump/
+  mysqldump/sqlite, env credentials only, keeps 14).
+- **Security headers** middleware on all web responses
+  (nosniff, SAMEORIGIN + frame-ancestors 'self', Referrer-Policy,
+  Permissions-Policy, HSTS in production over https). No CSP yet —
+  video embeds/fonts need a tested policy (documented).
+- **Branded error pages** 403/404/419/429/500/503, standalone inline
+  CSS so they render even if DB/assets fail; no stack traces.
+- **Upload hardening**: image uploads restricted to
+  jpg/jpeg/png/gif/webp — SVG (scriptable) rejected everywhere;
+  receipts/notes/materials already type+size validated, private
+  disks for receipts/notes. Audit: no unescaped Blade output except
+  hex-escaped JSON-LD; raw SQL is static/parameterized; CSRF
+  exceptions are only the signed/verified payment GET callbacks;
+  rate limits on auth/enquiry/checkout/callbacks/join; sensitive
+  fields hidden in models; `composer audit` clean.
+- **Session cookie** Secure by default in production; `APP_DEBUG`
+  forced off on Vercel in production.
+- **SEO**: robots.txt disallows private areas; sitemap adds
+  privacy/terms/refund; EducationalOrganization + Course JSON-LD
+  (real fields only, offers only with a real price); Twitter cards,
+  theme-color, web manifest; GA4 + Search Console verification
+  render only when `GA_MEASUREMENT_ID` / `GOOGLE_SITE_VERIFICATION`
+  env vars are set.
+- **Performance**: eager loading/settings cache already in place
+  (audited); composite indexes migration `000012` (orders,
+  enrolments, live classes, enquiries, progress, attendance);
+  immutable cache headers for `/build/*` in `vercel.json`;
+  lazy-loaded below-fold images; pagination on growing lists.
+- **Accessibility**: global `:focus-visible` outline, reduced-motion
+  respect, alt text/labels audited. **Visual screenshot QA still
+  not done** — headless Chromium is policy-blocked in the build
+  environment; do a 375px + desktop pass before public launch.
+- **DB portability**: migrations audited (no enums, json meta,
+  boolean defaults, standard renames, short index names);
+  MySQL/Postgres execution still untested — first migrate on
+  Neon/cPanel is the verification (commands in checklist).
+- Tests: **98 tests, 878 assertions passing** (11 new hardening
+  tests). Vercel seed regenerated (48KB, 15 migrations, zero
+  user/order/enrolment rows, no meeting links, secret grep clean).
 
 ### Batch 7: live classes (2026-12-13)
 - **Student timetable** `/live-classes` (login required): classes for

@@ -421,7 +421,7 @@ class PageController extends Controller
 
     public function sitemap()
     {
-        $urls = ['/', '/courses', '/teachers', '/study-materials', '/blog', '/about', '/contact', '/faq'];
+        $urls = ['/', '/courses', '/teachers', '/study-materials', '/blog', '/about', '/contact', '/faq', '/privacy', '/terms', '/refund-policy'];
 
         foreach (AcademicLevel::published()->pluck('slug') as $slug) {
             $urls[] = '/levels/'.$slug;

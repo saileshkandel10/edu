@@ -14,7 +14,7 @@
         @if ($article->excerpt)
             <p class="lead mt-4 text-muted">{{ $article->excerpt }}</p>
         @endif
-        <img src="{{ \App\Support\Media::url($article->image, 'images/live-class.svg') }}" alt="{{ $article->title }} illustration"
+        <img loading="lazy" src="{{ \App\Support\Media::url($article->image, 'images/live-class.svg') }}" alt="{{ $article->title }} illustration"
              width="960" height="540" class="mt-8 w-full rounded-3xl border border-line">
         <div class="mt-8 space-y-4 whitespace-pre-line text-ink">{{ $article->body }}</div>
         <div class="mt-10"><x-buttons :href="route('blog.index')" variant="outline">← All Articles</x-buttons></div>

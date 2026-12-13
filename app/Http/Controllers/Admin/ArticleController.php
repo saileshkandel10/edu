@@ -56,7 +56,7 @@ class ArticleController extends CrudController
                 'image' => [
                     'label' => 'Image',
                     'type' => 'image',
-                    'rules' => ['nullable', 'image', 'max:4096'],
+                    'rules' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:4096'],
                     'folder' => 'articles',
                 ],
                 'published_at' => [

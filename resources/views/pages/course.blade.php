@@ -2,6 +2,31 @@
 @section('title', $course->title . ' — Aarem')
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) ($course->subtitle ?: $course->description)), 155))
 @section('og_image', \App\Support\Media::url($course->thumbnail, 'images/hero-teacher.svg'))
+@push('head')
+    {{-- Batch 9: Course JSON-LD, real fields only; offers only with a real price. --}}
+    @php
+        $courseLd = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Course',
+            'name' => $course->title,
+            'description' => \Illuminate\Support\Str::limit(strip_tags((string) ($course->description ?: $course->subtitle)), 300),
+            'url' => route('courses.show', $course->slug),
+            'provider' => [
+                '@type' => 'EducationalOrganization',
+                'name' => \App\Support\Site::setting('site_name', 'Aarem Online Educational Academy'),
+                'url' => url('/'),
+            ],
+            'offers' => $course->price !== null ? [
+                '@type' => 'Offer',
+                'price' => (string) ($course->discount_price ?? $course->price),
+                'priceCurrency' => 'NPR',
+                'availability' => 'https://schema.org/InStock',
+                'url' => route('courses.show', $course->slug),
+            ] : null,
+        ]);
+    @endphp
+    <script type="application/ld+json">{!! json_encode($courseLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@endpush
 @section('content')
 <section class="border-b border-line bg-white">
     <div class="wrap grid items-center gap-10 py-12 lg:grid-cols-2">
@@ -49,7 +74,7 @@
                 <x-buttons :href="route('courses.index')" variant="outline">All Courses</x-buttons>
             </div>
         </div>
-        <img src="{{ \App\Support\Media::url($course->thumbnail, 'images/hero-teacher.svg') }}" alt="{{ $course->title }} course thumbnail"
+        <img loading="lazy" src="{{ \App\Support\Media::url($course->thumbnail, 'images/hero-teacher.svg') }}" alt="{{ $course->title }} course thumbnail"
              width="880" height="560" class="w-full rounded-3xl border border-line shadow-xl">
     </div>
 </section>

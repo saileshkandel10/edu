@@ -13,6 +13,15 @@
     <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta property="og:image" content="@yield('og_image', asset('images/hero-teacher.svg'))">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', 'Aarem Online Educational Academy — Learn Smart. Achieve More.')">
+    <meta name="twitter:description" content="@yield('meta_description', 'Online tuition for BBA, BBM, BIM, MBA and MBS students in Nepal. Learn Smart. Achieve More.')">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/hero-teacher.svg'))">
+    <meta name="theme-color" content="#14213D">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+    @if (config('analytics.google_site_verification'))
+        <meta name="google-site-verification" content="{{ config('analytics.google_site_verification') }}">
+    @endif
+    <x-structured-data />
     <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,5 +48,15 @@
     <x-footer />
     <x-whatsapp-button />
     <x-enquiry-modal />
+    @if (config('analytics.ga_measurement_id'))
+        {{-- Google Analytics 4, only when GA_MEASUREMENT_ID is set --}}
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('analytics.ga_measurement_id') }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', @json(config('analytics.ga_measurement_id')));
+        </script>
+    @endif
 </body>
 </html>

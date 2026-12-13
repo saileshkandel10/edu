@@ -15,24 +15,81 @@
     "routes": [
         {
             "dest": "/public/build/$1",
-            "src": "/build/(.*)"
+            "src": "/build/(.*)",
+            "headers": {
+                "Cache-Control": "public, max-age=31536000, immutable"
+            }
         },
         {
             "dest": "/public/images/$1",
-            "src": "/images/(.*)"
+            "src": "/images/(.*)",
+            "headers": {
+                "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
+            }
         },
         {
             "dest": "/public/favicon.ico",
-            "src": "/favicon.ico"
+            "src": "/favicon.ico",
+            "headers": {
+                "Cache-Control": "public, max-age=86400"
+            }
         },
         {
             "dest": "/public/robots.txt",
-            "src": "/robots.txt"
+            "src": "/robots.txt",
+            "headers": {
+                "Cache-Control": "public, max-age=3600"
+            }
+        },
+        {
+            "dest": "/public/site.webmanifest",
+            "src": "/site.webmanifest",
+            "headers": {
+                "Cache-Control": "public, max-age=86400"
+            }
         },
         {
             "dest": "/api/index.php",
             "src": "/(.*)"
         }
     ],
-    "outputDirectory": "public"
+    "outputDirectory": "public",
+    "headers": [
+        {
+            "source": "/build/(.*)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=31536000, immutable"
+                }
+            ]
+        },
+        {
+            "source": "/images/(.*)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=86400, stale-while-revalidate=604800"
+                }
+            ]
+        },
+        {
+            "source": "/favicon.ico",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=86400"
+                }
+            ]
+        },
+        {
+            "source": "/site.webmanifest",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=86400"
+                }
+            ]
+        }
+    ]
 }

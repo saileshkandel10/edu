@@ -5,7 +5,7 @@
 @section('content')
 <section class="section">
     <div class="wrap grid items-start gap-12 lg:grid-cols-2">
-        <img src="{{ \App\Support\Media::url($teacher->photo, 'images/teacher-placeholder.svg') }}" alt="{{ $teacher->name }} photo"
+        <img loading="lazy" src="{{ \App\Support\Media::url($teacher->photo, 'images/teacher-placeholder.svg') }}" alt="{{ $teacher->name }} photo"
              width="760" height="620" class="w-full rounded-3xl border border-line shadow-xl">
         <div>
             <p class="caption font-bold uppercase tracking-[0.14em] text-primary">Teacher Profile</p>

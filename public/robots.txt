@@ -1,4 +1,20 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /teacher
+Disallow: /dashboard
+Disallow: /my-courses
+Disallow: /live-classes
+Disallow: /profile
+Disallow: /orders
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /email/
+Disallow: /learn/
+Disallow: /payments/
+Disallow: /courses/*/enrol
+Disallow: /courses/*/checkout
+Disallow: /enrolments/
 
 Sitemap: /sitemap.xml

@@ -52,7 +52,7 @@ class CourseController extends Controller
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'duration_text' => ['nullable', 'string', 'max:255'],
-            'thumbnail' => ['nullable', 'image', 'max:4096'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:4096'],
         ]);
 
         if ($request->hasFile('thumbnail')) {

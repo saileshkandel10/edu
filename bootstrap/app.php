@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\EnsureStudent;
 use App\Http\Middleware\EnsureTeacher;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         if (env('VERCEL')) {
             $middleware->trustProxies(at: '*');
         }
+
+        // Batch 9: security headers on all web responses.
+        $middleware->web(append: [SecurityHeaders::class]);
 
         $middleware->alias([
             'admin' => EnsureAdmin::class,

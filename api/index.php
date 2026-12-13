@@ -40,6 +40,14 @@ if (getenv('VERCEL')) {
         'QUEUE_CONNECTION' => 'sync',
     ];
 
+    // Batch 9 guard: never expose stack traces in production, even
+    // if APP_DEBUG was set true by mistake in the dashboard.
+    if (getenv('APP_ENV') === 'production') {
+        putenv('APP_DEBUG=false');
+        $_ENV['APP_DEBUG'] = 'false';
+        $_SERVER['APP_DEBUG'] = 'false';
+    }
+
     foreach ($serverlessDefaults as $key => $value) {
         if (! getenv($key)) {
             putenv("{$key}={$value}");

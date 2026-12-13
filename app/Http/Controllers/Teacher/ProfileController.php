@@ -37,7 +37,7 @@ class ProfileController extends Controller
             'youtube_url' => ['nullable', 'url', 'max:500'],
             'linkedin_url' => ['nullable', 'url', 'max:500'],
             'website_url' => ['nullable', 'url', 'max:500'],
-            'photo' => ['nullable', 'image', 'max:4096'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:4096'],
         ]);
 
         if ($request->hasFile('photo')) {
